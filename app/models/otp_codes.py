@@ -24,4 +24,3 @@ class OTPCode(Base):
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)
-
