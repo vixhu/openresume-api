@@ -42,7 +42,7 @@ class ValidationService:
         return bool(re.match(pattern, lastname))
     
     @staticmethod
-    def password_service(password: str):
+    def check_password_validity(password: str):
         errors = []
         policy = PasswordPolicySettings()
 
