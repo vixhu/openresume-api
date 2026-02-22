@@ -32,8 +32,8 @@ class AuthService:
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
 
-        # role = self.role_service.get_user_role()
-        # temp_token = self.token_service.create_temp_token(new_user.id, role)
+        role = self.role_service.get_user_role()
+        temp_token = self.token_service.create_temp_token(new_user.id, role)
 
         return{
             "message": "User created successfully",
@@ -41,7 +41,7 @@ class AuthService:
             "firstname": new_user.firstname,
             "lastname": new_user.lastname,
             "email": new_user.email,
-            # 'temptoken': temp_token
+            'temptoken': temp_token
 
         }
 
