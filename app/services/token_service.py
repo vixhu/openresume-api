@@ -2,8 +2,10 @@
 
 
 import datetime
-from datetime import timedelta
+from datetime import UTC, timedelta
 from fastapi import Depends, HTTPException
+from jose import ExpiredSignatureError, JWTError
+import jwt
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
@@ -17,7 +19,7 @@ class TokenService:
     @staticmethod
     def verify_access_token(token: str):
         try:
-            payload = jwt.decode(token, secret, algorithms = [ALGORITHM])
+            payload = jwt.decode(token, settings.access_secret, algorithms = [settings.algorithm])
             return payload["sub"]
         except ExpiredSignatureError:
             raise HTTPException(status_code=401, detail = "Token has expired")
