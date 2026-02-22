@@ -1,13 +1,13 @@
+from pydantic import BaseModel
 
-
-class ProfileCreate():
+class ProfileCreate(BaseModel):
     phone: int
     github_url: str
     linkedin_url: str
     twitter_url: str
     behance_url: str
 
-class ProfileResponse():
+class ProfileResponse(BaseModel):
     phone: int
     github_url: str
     linkedin_url: str
