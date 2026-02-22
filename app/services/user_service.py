@@ -1,5 +1,8 @@
+from fastapi import HTTPException
+
 from app.models.profiles import Profile
 from app.models.users import User
+from app.schemas.users import UserCreate
 
 class UserService:
     def __init__(self,db):
@@ -16,7 +19,32 @@ class UserService:
     def get_user_by_id(self, id: int):
         user = self.db.query(User).filter(User.id == id).first()
         return user
+    
+    def check_if_username_exists(self, username: str):
+        username = self.db.query(User).filter(User.username == username).first()
+        if username:
+            raise HTTPException(status_code=400, detail="Username already exists")
+        
+    def check_if_email_exists(self, email: str):
+        email = self.db.query(User).filter(User.email == email).first()
+        if email:
+            raise HTTPException(status_code=400, detail="Email already exists")
+        
+    def create_user(self, user_create: UserCreate):
+        new_user = User(
+            username = user_create.username,
+            firstname = user_create.firstname,
+            lastname = user_create.lastname,
+            email = user_create.email,
+            password = user_create.password
+        )
+        self.db.add(new_user)
+        self.db.commit()
+        return new_user
 
-    def get_user_from_token(self, token);
+
+        
+
+    def get_user_from_token(self, token):
         user = self.t
         
