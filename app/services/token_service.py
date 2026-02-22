@@ -1,0 +1,87 @@
+
+
+
+import datetime
+from datetime import timedelta
+from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.config import settings
+from app.database import get_db
+from app.models.password_reset_tokens import PasswordResetToken
+
+
+class TokenService:
+    def __init__(self, db):
+        self.db = db
+
+    @staticmethod
+    def verify_access_token(token: str):
+        try:
+            payload = jwt.decode(token, secret, algorithms = [ALGORITHM])
+            return payload["sub"]
+        except ExpiredSignatureError:
+            raise HTTPException(status_code=401, detail = "Token has expired")
+        except JWTError:
+            raise HTTPException(status_code=401, detail = "Invalid Token")
+
+    def invalidate_unused_reset_tokens(self, user_id: int):
+        reset_tokens = self.db.query(PasswordResetToken).filter(
+            PasswordResetToken.user_id == user_id,
+            PasswordResetToken.is_used == False,
+            PasswordResetToken.expires_at <= datetime.now()
+        .all())
+
+        for token in reset_tokens:
+            token.is_used = True
+            token.updated_at = datetime.now()
+
+        self.db.commit()
+
+    @staticmethod
+    def decode_token(token: str, secret: str):
+        try:
+            payload = jwt.decode(token, secret, algorithms=[settings.algorithm])
+            return payload["sub"]
+        except JWTError:
+            raise HTTPException(status_code=401, detail="Invalid or expired Token")
+
+    def create_reset_token(self, user_id: int, user_role: str):
+        return self.create_jwt_token(
+            data={"sub": str(user_id),"role": user_role},
+            secret=settings.access_secret,
+            expires_delta=timedelta(minutes=settings.reset_token_expire_minutes),
+        )
+    
+    def create_refresh_token(self, user_id: int, user_role: str):
+        token_data = {
+            "sub": str(user_id),
+            "role": user_role
+        }
+        return self.create_jwt_token(token_data, settings.refresh_secret, datetime.timedelta(days=settings.refresh_token_expire_days))
+
+    def create_access_token(self, user_id: int, user_role: str):
+        return self.create_jwt_token(
+            data={"sub": str(user_id), "role": user_role},
+            secret=settings.access_secret,
+            expires_delta=timedelta(minutes=settings.access_token_expire_minutes),
+        )
+    
+    @staticmethod
+    def create_jwt_token(data: dict, secret: str, expires_delta: timedelta):
+        to_encode = data.copy()
+        expire = datetime.now(UTC) + expires_delta
+        to_encode.update({"exp": expire, "iat": datetime.now(UTC)})
+        return jwt.encode(to_encode, secret, algorithm=settings.algorithm)
+
+    def create_temp_token(self, user_id: int, user_role: str):
+        return self.create_jwt_token(
+            data={"sub": str(user_id), "role": user_role},
+            secret=settings.temp_secret,
+            expires_delta=timedelta(minutes=settings.temp),
+        )
+
+def get_token_service(
+        db: Session = Depends(get_db)) -> TokenService:
+    return TokenService(db)
+
+
