@@ -2,6 +2,8 @@ import re
 from email_validator import validate_email, EmailNotValidError
 from fastapi import HTTPException
 
+from app.schemas.password_policy_settings import PasswordPolicySettings
+
 class ValidationService:
     def __init__(self, db):
         self.db = db
@@ -39,5 +41,36 @@ class ValidationService:
         pattern = r'^[A-Za-z][A-Za-z]*$'
         return bool(re.match(pattern, lastname))
     
-    
+    @staticmethod
+    def password_service(password: str):
+        errors = []
+        policy = PasswordPolicySettings()
 
+        if ' ' in password:
+            return{
+                "is_valid": False,
+                "errors": "Password must not contain spaces"
+            }
+    
+        if len(password) < policy.min_length:
+            errors.append(f"Password must be at least {policy.min_length} characters long")
+
+        if len(password) > policy.max_length:
+            errors.append(f"Password must be less than {policy.max_length} characters")
+
+        if policy.require_uppercase and not re.search(r'^[A-Z]', password):
+            errors.append("Password must contain atleast one uppercase letter")
+
+        if policy.require_lowercase and not re.search(r'^[a-z]', password):
+            errors.append("Password must contain atleast one lowercase letter")
+
+        if policy.require_number and not re.search(r'^[0-9]', password):
+            errors.append("Password requires atleast one number")
+
+        if policy.require_special_char and not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+            errors.append("Password must contain at least one special character")
+
+        return {
+            "is_valid": len(errors) == 0,
+            "errors": errors
+        }
