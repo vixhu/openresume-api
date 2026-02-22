@@ -15,3 +15,10 @@ class AuthService:
 
     def register_user(self, user_create: UserCreate):
         self.validation_serivce.check_username_validity(user_create.username)
+        self.validation_serivce.check_firstname_validity(user_create.firstname)
+        self.validation_serivce.check_lastname_validity(user_create.lastname)
+        self.validation_serivce.check_email_validity(user_create.email)
+        self.validation_serivce.password_service(user_create.password)
+
+        
+
