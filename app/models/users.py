@@ -7,16 +7,16 @@ Base = declarative_base()
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
 
-    username = Column(String(16), unique=True, nullable=False, index=True)
+    username = Column(String(16), unique=True, nullable=False)
     firstname = Column(String(100), nullable=False)
     lastname = Column(String(100), nullable=False)
-    email = Column(String(100), unique=True, nullable=False, index=True)
+    email = Column(String(100), unique=True, nullable=False)
     password = Column(String(100), nullable=False)
 
     is_email_verified = Column(Integer, nullable=False, default=0)
-    is_page_active = Column(Integer, nullable=False, default=1)
+    is_page_active = Column(Integer, nullable=False, default=0)
     is_active = Column(Integer, nullable=False, default=1)
 
     created_by = Column(Integer, nullable=False)
