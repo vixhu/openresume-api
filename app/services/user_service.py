@@ -17,5 +17,6 @@ class UserService:
         user = self.db.query(User).filter(User.id == id).first()
         return user
 
-
+    def get_user_from_token(self, token);
+        user = self.t
         
