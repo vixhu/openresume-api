@@ -7,6 +7,7 @@ class RoleCreateResponse(BaseModel):
     role_name: str
 
 class RoleUpdate(BaseModel):
+    id: int
     role_name: str
 
 class RoleUpdateResponse(BaseModel):
