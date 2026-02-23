@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, Boolean, SmallInteger, DateTime
 from sqlalchemy.sql import func
-from database import Base
-
+from app.database import Base
 
 class PasswordPolicySetting(Base):
     __tablename__ = "password_policy_settings"

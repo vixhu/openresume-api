@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, DateTime
 from sqlalchemy.sql import func
-from database import Base
-
+from app.database import Base
 
 class UserRole(Base):
     __tablename__ = "user_roles"

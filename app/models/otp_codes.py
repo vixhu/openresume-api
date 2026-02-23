@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Enum
 from sqlalchemy.sql import func
 import enum
-from database import Base
+from app.database import Base
 
 class OTPType(str, enum.Enum):
     MOBILE = "MOBILE"

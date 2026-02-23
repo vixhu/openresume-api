@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, Date, DateTime, Boolean
 from sqlalchemy.sql import func
-from database import Base
-
+from app.database import Base
 
 class Experience(Base):
     __tablename__ = "experiences"
