@@ -1,5 +1,6 @@
-from fastapi import HTTPException
-
+from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.database import get_db
 from app.models.profiles import Profile
 from app.models.users import User
 from app.schemas.users import UserCreate
@@ -37,6 +38,7 @@ class UserService:
             lastname = user_create.lastname,
             email = user_create.email,
             password = user_create.password
+            
         )
         self.db.add(new_user)
         self.db.commit()
@@ -45,6 +47,10 @@ class UserService:
 
         
 
-    def get_user_from_token(self, token):
-        user = self.t
+    # def get_user_from_token(self, token):
+    #     user = self.t
         
+
+def get_user_service(
+        db: Session = Depends(get_db)) -> UserService:
+    return UserService(db)
