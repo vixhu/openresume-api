@@ -1,9 +1,10 @@
-from fastapi import HTTPException
-
+from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.database import get_db
 from app.schemas.users import UserCreate
-from app.services.password_service import PasswordService
-from app.services.user_service import UserService
-from app.services.validation_service import ValidationService
+from app.services.password_service import PasswordService, get_password_service
+from app.services.user_service import UserService, get_user_service
+from app.services.validation_service import ValidationService, get_validation_service
 
 
 class AuthService:
@@ -31,9 +32,11 @@ class AuthService:
 
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
+        
+        
 
-        role = self.role_service.get_user_role()
-        temp_token = self.token_service.create_temp_token(new_user.id, role)
+        # role = self.role_service.get_user_role()
+        # temp_token = self.token_service.create_temp_token(new_user.id, role)
 
         return{
             "message": "User created successfully",
@@ -41,7 +44,7 @@ class AuthService:
             "firstname": new_user.firstname,
             "lastname": new_user.lastname,
             "email": new_user.email,
-            'temptoken': temp_token
+            # 'temptoken': temp_token
 
         }
 
@@ -51,5 +54,13 @@ class AuthService:
 
 
 
+
+
+def get_auth_service(
+        db: Session = Depends(get_db),
+        user_service: UserService = Depends(get_user_service),
+        validation_service: ValidationService = Depends(get_validation_service),
+        password_service: PasswordService = Depends(get_password_service)) -> AuthService:
+    return AuthService(db, user_service, validation_service, password_service)
         
 

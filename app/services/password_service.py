@@ -1,6 +1,11 @@
-from passlib.context import CryptContext
+import hashlib
 
-from app.services.user_service import UserService
+from fastapi import Depends
+from passlib.context import CryptContext
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.services.user_service import UserService, get_user_service
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 class PasswordService:
@@ -10,14 +15,21 @@ class PasswordService:
         self.user_service = user_service
         
 
-    @staticmethod
-    def hash_password(plain_password: str) -> str:
-        hashed_password = bcrypt_context.hash(plain_password)
-        return hashed_password
+    def _pre_hash(self, password: str) -> str:
+        return hashlib.sha256(password.encode()).hexdigest()
+
+    def hash_password(self, plain_password: str) -> str:
+        return bcrypt_context.hash(self._pre_hash(plain_password))
+
+    def verify_password(self, plain_password: str, hashed_password: str) -> bool:
+        return bcrypt_context.verify(self._pre_hash(plain_password), hashed_password)
     
-    @staticmethod
-    def verify_password(plain_password: str, hashed_password: str) -> bool:
-        return bcrypt_context.verify(plain_password, hashed_password)
-    
-    def change_password(self, current_password, new_password, token):
-        user = self.user_service.get
+    # def change_password(self, current_password, new_password, token):
+    #     user = self.user_service.get
+
+
+
+def get_password_service(
+        db: Session = Depends(get_db),
+        user_service: UserService = Depends(get_user_service)) -> PasswordService:
+    return PasswordService(db, user_service)
