@@ -19,7 +19,6 @@ class User(Base):
     is_page_active = Column(Integer, nullable=False, default=0)
     is_active = Column(Integer, nullable=False, default=1)
 
-    created_by = Column(Integer, nullable=False)
     created_at = Column(DateTime, nullable=False, default=func.now())
 
     updated_by = Column(Integer, nullable=True)

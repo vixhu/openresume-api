@@ -1,9 +1,7 @@
-
-
-
 import datetime
 from datetime import UTC, timedelta
 from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
 from jose import ExpiredSignatureError, JWTError
 import jwt
 from sqlalchemy.orm import Session
@@ -11,6 +9,7 @@ from app.config import settings
 from app.database import get_db
 from app.models.password_reset_tokens import PasswordResetToken
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 class TokenService:
     def __init__(self, db):
