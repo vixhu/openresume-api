@@ -2,7 +2,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.config import Settings
 
-database_url = Settings.database_url
+settings = Settings()
+database_url = settings.database_url
 
 Base = declarative_base()
 
