@@ -1,7 +1,8 @@
 import re
 from email_validator import validate_email, EmailNotValidError
-from fastapi import HTTPException
-
+from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.database import get_db
 from app.schemas.password_policy_settings import PasswordPolicySettings
 
 class ValidationService:
@@ -74,3 +75,8 @@ class ValidationService:
             "is_valid": len(errors) == 0,
             "errors": errors
         }
+    
+
+def get_validation_service(
+        db: Session = Depends(get_db)) -> ValidationService:
+    return ValidationService(db)
