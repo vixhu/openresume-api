@@ -6,3 +6,4 @@ app/api/__pycache__/auth.cpython-313.pyc
 /app/models/__pycache__
 /app/services/__pycache__
 /app/schemas/__pycache__
+/app/api/__pycache__
