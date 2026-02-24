@@ -3,7 +3,10 @@ from email_validator import validate_email, EmailNotValidError
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.models.roles import Role
+from app.models.users import User
 from app.schemas.password_policy_settings import PasswordPolicySettings
+from app.schemas.roles import RoleCreate
 
 class ValidationService:
     def __init__(self, db):
@@ -76,6 +79,17 @@ class ValidationService:
             "errors": errors
         }
     
+
+    def check_if_role_exists(self, role_name):
+        role = self.db.query(Role).filter(Role.role_name == role_name).first()
+        if role:
+            raise HTTPException(status_code=400, detail="Role already exists")
+        
+    def check_if_username_exists(self, username):
+        username = self.db.query(User).filter(User.username == username).first()
+        if username:
+            raise HTTPException(status_code=400, detail="Username already exists")
+
 
 def get_validation_service(
         db: Session = Depends(get_db)) -> ValidationService:
