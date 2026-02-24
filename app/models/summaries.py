@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean
+from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -10,8 +10,6 @@ class Summary(Base):
     user_id = Column(Integer, nullable=False, unique=True)
 
     summary = Column(String(150), nullable=False)
-
-    is_active = Column(Boolean, nullable=False, default=True)
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)
