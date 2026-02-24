@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -45,10 +47,12 @@ class UserService:
         return new_user
 
 
-        
-
-    # def get_user_from_token(self, token):
-    #     user = self.t
+    def get_user_from_token(self, token) -> Optional[User]:
+        user_id = self.token_service.verify_access_token(token)
+        user = self.get_user_by_id(user_id)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        return user
         
 
 def get_user_service(
