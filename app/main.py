@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.security import OAuth2PasswordBearer
-from app.api import auth
+from app.api import auth, role
 from app.models import users
 
 
@@ -63,6 +63,7 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
+app.include_router(role.router)
 # app.include_router(users.router, prefix="?/users", tags=["Users"])
 
 
