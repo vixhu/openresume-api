@@ -1,11 +1,10 @@
 import hashlib
-
 from fastapi import Depends
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
-
 from app.database import get_db
 from app.services.user_service import UserService, get_user_service
+
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 class PasswordService:
