@@ -1,4 +1,5 @@
 import secrets
+from app.schemas.otp_codes import OTPResponse
 from app.services.communication_service import CommunicationService, get_communication_service
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, desc
@@ -7,7 +8,6 @@ from fastapi import HTTPException, Depends
 from app.database import get_db
 from app.models.otp_codes import OTPCode
 from app.models.users import User
-from app.schemas.otp_codes import OTPResponse
 from app.schemas.users import UserCreate
 
 OTP_EXPIRY_MINUTES = 5
@@ -30,7 +30,7 @@ class OTPService:
         return str(secrets.randbelow(10 ** NO_OF_DIGITS)).zfill(NO_OF_DIGITS)
 
 
-    def process_otp(self, otp_type: str, user) -> OTPResponse:
+    async def process_otp(self, otp_type: str, user) -> OTPResponse:
         otp = self.generate_otp()
         expiry_time = datetime.now() + timedelta(minutes=OTP_EXPIRY_MINUTES)
         new_otp = OTPCode(
@@ -38,6 +38,7 @@ class OTPService:
             otp_code=otp,
             otp_type=otp_type,
             created_at=datetime.now(),
+            created_by=1,
             expires_at=expiry_time,
             is_used=False
         )
@@ -46,8 +47,8 @@ class OTPService:
         self.db.commit()
         if otp_type == OTP_TYPE_EMAIL:
             email = user.email 
-            user_name = user.first_name
-            self.communication_service._send_sms_via_email(email,user_name,otp)
+            firstname = user.firstname
+            await self.communication_service._send_sms_via_email(email,firstname,otp)
             
         return OTPResponse(
             message=f"OTP sent successfully to {otp_type}",
