@@ -434,24 +434,24 @@ class ProfileService:
         self.db.add(add_skill)
         self.db.commit()
         return{
-            "message": "Education added successfully"
+            "message": "Skill added successfully"
         }
     
     
-    def delete_skill(self, education_id: int, token):
+    def delete_skill(self, skill_id: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        education = self.db.query(Education).filter(Education.id == education_id).first()
-        if not education:
-            raise HTTPException(status_code=404, detail="Education not found")
+        skill = self.db.query(Skill).filter(Skill.id == skill_id).first()
+        if not skill:
+            raise HTTPException(status_code=404, detail="Skill not found")
 
-        education.is_active = False
-        education.updated_by = user.id
-        education.updated_at = datetime.now()
+        skill.is_active = False
+        skill.updated_by = user.id
+        skill.updated_at = datetime.now()
 
         self.db.commit()
         return{
-            "message": "Education deleted successfully"
+            "message": "Skill deleted successfully"
         }
     
 
