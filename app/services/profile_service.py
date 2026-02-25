@@ -16,8 +16,10 @@ from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
+from app.schemas.educations import EducationCreate, EducationUpdate
 from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
 from app.schemas.projects import ProjectCreate, ProjectUpdate
+from app.schemas.skills import SkillCreate
 from app.services.user_service import UserService, get_user_service
 
 
@@ -136,12 +138,12 @@ class ProfileService:
         if len(summary) > 150:
             raise HTTPException(status_code=401, detail="Summary limit exceeded")
         
-        create_summary = Summary(
+        add_summary = Summary(
                             user_id = user.id,
                             summary = summary
                             )
         
-        self.db.add(create_summary)
+        self.db.add(add_summary)
         self.db.commit()
         return{
             "message": "Summary added successfully"
@@ -182,7 +184,7 @@ class ProfileService:
             user_id = experience_create.user_id,
             job_role = experience_create.job_role,
             company = experience_create.company,
-            description = experience_create.description,
+            description = experience_create.description if experience_create.description else None,
             from_date = experience_create.from_date,
             to_date = experience_create.to_date if experience_create.to_date else None,
             location = experience_create.location,
@@ -220,9 +222,9 @@ class ProfileService:
             raise HTTPException(status_code=404, detail="Please enter the location")
         
         experience.company = experience_update.company
-        experience.description = experience_update.description
+        experience.description = experience_update.description if experience_update.description else None
         experience.from_date = experience_update.from_date
-        experience.to_date = experience_update.to_date
+        experience.to_date = experience_update.to_date if experience_update.to_date else None
         experience.location = experience_update.location
         experience.updated_by = user.id
         experience.updated_at = datetime.now()
@@ -263,7 +265,7 @@ class ProfileService:
         add_project = Project(
             user_id = project_create.user_id,
             project_name = project_create.project_name,
-            project_url = project_create.project_url,
+            project_url = project_create.project_url if project_create.project_url else None,
             description = project_create.description,
             from_date = project_create.from_date ,
             to_date = project_create.to_date if project_create.to_date else None,
@@ -277,7 +279,7 @@ class ProfileService:
             "message": "Project added successfully"
         }
     
-    def update_project(self, project_update: ProjectUpdate, token);
+    def update_project(self, project_update: ProjectUpdate, token):
         user = self.user_service.get_user_from_token(token)
 
         if not project_update.id:
@@ -299,10 +301,10 @@ class ProfileService:
             raise HTTPException(status_code=404, detail="Please enter from date")
                 
         project.project_name = project_update.project_name
-        project.project_url = project_update.project_url
+        project.project_url = project_update.project_url if project_update.project_url else None
         project.description = project_update.description
         project.from_date = project_update.from_date
-        project.to_date = project_update.to_date
+        project.to_date = project_update.to_date if project_update.to_date else None
         
         project.updated_by = user.id
         project.updated_at = datetime.now()
@@ -327,6 +329,131 @@ class ProfileService:
         return{
             "message": "Project deleted successfully"
         }
+    
+    def add_education(self, education_create: EducationCreate, token):
+        user = self.user_service.get_user_from_token(token)
+
+        if not education_create.user_id:
+            raise HTTPException(status_code=404, detail="Please enter the user id")
+        if not education_create.degree_name:
+            raise HTTPException(status_code=404, detail="Please enter the degree name")
+        if not education_create.stream:
+            raise HTTPException(status_code=404, detail="Please enter the stream")
+        if not education_create.university:
+                raise HTTPException(status_code=404, detail="Please enter the university")
+        if not education_create.from_date:
+            raise HTTPException(status_code=404, detail="Please enter from date")
+        
+        add_education = Education(
+            user_id = education_create.user_id,
+            degree_name = education_create.project_name,
+            stream = education_create.project_url,
+            university = education_create.description,
+            from_date = education_create.from_date ,
+            to_date = education_create.to_date if education_create.to_date else None,
+            cgpa = education_create.from_date if education_create.cgpa else None,
+            created_by = user.id,
+            created_at = datetime.now()
+        )
+
+        self.db.add(add_education)
+        self.db.commit()
+        return{
+            "message": "Education added successfully"
+        }
+    
+    def update_education(self, education_update: EducationUpdate, token):
+        user = self.user_service.get_user_from_token(token)
+
+        if not education_update.id:
+            raise HTTPException(status_code=404, detail="Please enter the education id")
+        
+        education = self.db.query(Project).filter(Project.id == education_update.id).first()
+        if not education:
+            raise HTTPException(status_code=404, detail="Education not found")
+        
+        check = self.db.query(Project).filter(Project.id == education_update.id, Project.user_id == education_update.user_id).first()
+        if not check:
+            raise HTTPException(status_code=404, detail="No record found")
+        
+        if not education_update.degree_name:
+            raise HTTPException(status_code=404, detail="Please enter the degree name")
+        if not education_update.stream:
+            raise HTTPException(status_code=404, detail="Please enter the stream")
+        if not education_update.university:
+                raise HTTPException(status_code=404, detail="Please enter the university")
+        if not education_update.from_date:
+            raise HTTPException(status_code=404, detail="Please enter from date")
+                
+        education.degree_name = education_update.degree_name
+        education.stream = education_update.stream
+        education.university = education_update.university
+        education.from_date = education_update.from_date
+        education.to_date = education_update.to_date if education_update.to_date else None
+        education.cgpa = education_update.cgpa if education_update.cgpa else None
+        
+        education.updated_by = user.id
+        education.updated_at = datetime.now()
+
+        self.db.commit()
+        return{
+            "message": "Education updated successfully"
+        }
+    
+    def delete_education(self, education_id: int, token):
+        user = self.user_service.get_user_from_token(token)
+
+        education = self.db.query(Education).filter(Education.id == education_id).first()
+        if not education:
+            raise HTTPException(status_code=404, detail="Education not found")
+
+        education.is_active = False
+        education.updated_by = user.id
+        education.updated_at = datetime.now()
+
+        self.db.commit()
+        return{
+            "message": "Education deleted successfully"
+        }
+    
+    def add_skill(self, skill_create: SkillCreate, token):
+        user = self.user_service.get_user_from_token(token)
+
+        if not skill_create.user_id:
+            raise HTTPException(status_code=404, detail="Please enter the user id")
+        if not skill_create.skill_name:
+            raise HTTPException(status_code=404, detail="Please enter the skill name")
+                
+        add_skill = Skill(
+            user_id = skill_create.user_id,
+            skill_name = skill_create.skill_name,
+            created_by = user.id,
+            created_at = datetime.now()
+        )
+
+        self.db.add(add_skill)
+        self.db.commit()
+        return{
+            "message": "Education added successfully"
+        }
+    
+    
+    def delete_skill(self, education_id: int, token):
+        user = self.user_service.get_user_from_token(token)
+
+        education = self.db.query(Education).filter(Education.id == education_id).first()
+        if not education:
+            raise HTTPException(status_code=404, detail="Education not found")
+
+        education.is_active = False
+        education.updated_by = user.id
+        education.updated_at = datetime.now()
+
+        self.db.commit()
+        return{
+            "message": "Education deleted successfully"
+        }
+    
 
 
 
