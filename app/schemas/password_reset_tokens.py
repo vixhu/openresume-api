@@ -12,3 +12,10 @@ class PasswordResetTokenResponse(BaseModel):
     reset_token: str
     expires_at: datetime
     is_used: bool
+
+class VerifyTokenRequest(BaseModel):
+    token: str
+    otp: int
+
+class ResetPasswordRequest(BaseModel):
+    password: str
