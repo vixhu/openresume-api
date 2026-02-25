@@ -1,5 +1,4 @@
 from typing import Optional
-
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -17,6 +16,8 @@ class UserService:
     
     def get_user_by_email(self, email: str):
         user = self.db.query(User).filter(User.email == email).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
         return user
     
     def get_user_by_id(self, id: int):
@@ -53,7 +54,11 @@ class UserService:
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
         return user
-        
+
+    def get_user_role(self,user):
+        if user.is_admin == True:
+            return "admin"
+        return "user"
 
 def get_user_service(
         db: Session = Depends(get_db)) -> UserService:

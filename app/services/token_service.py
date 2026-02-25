@@ -1,5 +1,4 @@
-import datetime
-from datetime import UTC, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from jose import ExpiredSignatureError, JWTError
@@ -58,7 +57,7 @@ class TokenService:
             "sub": str(user_id),
             "role": user_role
         }
-        return self.create_jwt_token(token_data, settings.refresh_secret, datetime.timedelta(days=settings.refresh_token_expire_days))
+        return self.create_jwt_token(token_data, settings.refresh_secret, timedelta(days=settings.refresh_token_expire_days))
 
     def create_access_token(self, user_id: int, user_role: str):
         return self.create_jwt_token(
@@ -70,15 +69,15 @@ class TokenService:
     @staticmethod
     def create_jwt_token(data: dict, secret: str, expires_delta: timedelta):
         to_encode = data.copy()
-        expire = datetime.now(UTC) + expires_delta
-        to_encode.update({"exp": expire, "iat": datetime.now(UTC)})
+        expire = datetime.now(timezone.utc) + expires_delta
+        to_encode.update({"exp": expire, "iat": datetime.now(timezone.utc)})
         return jwt.encode(to_encode, secret, algorithm=settings.algorithm)
 
     def create_temp_token(self, user_id: int, user_role: str):
         return self.create_jwt_token(
             data={"sub": str(user_id), "role": user_role},
             secret=settings.temp_secret,
-            expires_delta=timedelta(minutes=settings.temp),
+            expires_delta=timedelta(minutes=settings.reset_token_expire_minutes),
         )
 
 def get_token_service(
