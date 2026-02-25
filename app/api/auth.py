@@ -16,3 +16,7 @@ def register(user_create: UserCreate, auth_service: AuthService = Depends(get_au
 #                           token: str = Depends(oauth2_scheme),
 #                           auth_service: AuthService = Depends(get_auth_service)):
 #     return auth_service.check_password_policy(password_request.password)
+
+@router.post("/login")
+def login(email: str, password: str , auth_service: AuthService = Depends(get_auth_service)):
+    return auth_service.login(email, password)
