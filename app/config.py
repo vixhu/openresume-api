@@ -1,6 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 class Settings(BaseSettings):
     database_url: str
     access_secret: str
@@ -11,7 +10,6 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int
     reset_token_expire_minutes: int
     resend_api_key: str
-    resend_registration_template_id: str 
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

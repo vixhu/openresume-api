@@ -10,7 +10,7 @@ from app.models.otp_codes import OTPCode
 from app.models.users import User
 from app.schemas.users import UserCreate
 
-OTP_EXPIRY_MINUTES = 5
+OTP_EXPIRY_MINUTES = 10
 NO_OF_DIGITS = 6
 USER_NOT_FOUND_ERROR = "User not found"
 

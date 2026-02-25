@@ -38,8 +38,10 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Please try another username")
         
         self.user_service.check_if_username_exists(user_create.username)
-        self.validation_serivce.check_firstname_validity(user_create.firstname)
-        self.validation_serivce.check_lastname_validity(user_create.lastname)
+        if not self.validation_serivce.check_firstname_validity(user_create.firstname):
+            raise HTTPException(status_code=400, detail="Please try another firstname")
+        if not self.validation_serivce.check_lastname_validity(user_create.lastname):
+            raise HTTPException(status_code=400, detail="Please try another lastname")
         self.validation_serivce.check_email_validity(user_create.email)
         self.user_service.check_if_email_exists(user_create.email)
         self.validation_serivce.check_password_validity(user_create.password)
