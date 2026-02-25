@@ -9,6 +9,7 @@ from app.models.password_reset_tokens import PasswordResetToken
 from app.schemas.otp_codes import OTPCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate
 from app.schemas.users import UserCreate
+from app.services.otp_service import OTPService, get_otp_service
 from app.services.password_service import PasswordService, get_password_service
 from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
@@ -22,15 +23,17 @@ class AuthService:
                  user_service: UserService,
                  validation_service: ValidationService,
                  password_service: PasswordService,
-                 token_service: TokenService):
+                 token_service: TokenService,
+                 otp_service: OTPService):
         
         self.db = db
         self.user_service = user_service
         self.validation_serivce = validation_service
         self.password_service = password_service
         self.token_service = token_service
+        self.otp_service = otp_service
 
-    def register_user(self, user_create: UserCreate):
+    async def register_user(self, user_create: UserCreate):
         if not self.validation_serivce.check_username_validity(user_create.username):
             raise HTTPException(status_code=400, detail="Please try another username")
         
@@ -43,6 +46,7 @@ class AuthService:
 
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
+        await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
 
@@ -125,8 +129,6 @@ class AuthService:
         user = self.user_service.get_user_by_email(email)
         if user is None:
             raise HTTPException(status_code=404, detail="Email not found")
-        if user.google_id:
-            raise HTTPException(status_code=404, detail="Since you signed in with Google, please change your password in your Google Account settings.")
         self.otp_service.process_otp(OTP_TYPE_EMAIL, user)
         role = self.user_service.get_user_role(user)
         temp_token = self.token_service.create_temp_token(user.id, role)
@@ -193,7 +195,8 @@ def get_auth_service(
         user_service: UserService = Depends(get_user_service),
         validation_service: ValidationService = Depends(get_validation_service),
         password_service: PasswordService = Depends(get_password_service),
-        token_service: TokenService = Depends(get_token_service)) -> AuthService:
-    return AuthService(db, user_service, validation_service, password_service, token_service)
+        token_service: TokenService = Depends(get_token_service),
+        otp_service: OTPService = Depends(get_otp_service)) -> AuthService:
+    return AuthService(db, user_service, validation_service, password_service, token_service, otp_service)
         
 

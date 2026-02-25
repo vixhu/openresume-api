@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int
     refresh_token_expire_days: int
     reset_token_expire_minutes: int
+    resend_api_key: str
+    resend_registration_template_id: str 
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
