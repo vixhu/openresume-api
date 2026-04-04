@@ -161,10 +161,16 @@ class ProfileService:
         }
     
 
-    def add_experience(self, experience_create: ExperienceCreate, token):
+    def add_experience(self, experience: ExperienceCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        self.validation_service.validate_experience(company=experience_create: Experience)
+        self.validation_service.validate_experience(userId = ExperienceCreate.userId,
+                                                    company = ExperienceCreate.company, 
+                                                    jobRole = ExperienceCreate.jobRole, 
+                                                    description = ExperienceCreate.description, 
+                                                    fromDate = ExperienceCreate.fromDate,
+                                                    toDate = ExperienceCreate.toDate,
+                                                    location = ExperienceCreate.location)
     
         add_experience = Experience(
             user_id = experience_create.user_id,
