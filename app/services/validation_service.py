@@ -6,6 +6,11 @@ from app.database import get_db
 from app.models.users import User
 from app.schemas.password_policy_settings import PasswordPolicySettings
 
+
+summaryLimit = 150
+mobileNumberLimit = 15
+URLLimit = 2000
+
 class ValidationService:
     def __init__(self, db):
         self.db = db
@@ -81,6 +86,86 @@ class ValidationService:
         username = self.db.query(User).filter(User.username == username).first()
         if username:
             raise HTTPException(status_code=400, detail="Username already exists")
+        
+    def validate_summary(self, summary):
+        if not summary:
+            raise HTTPException(status_code=404, detail="Please enter the summary")
+        if len(summary) > summaryLimit:
+            raise HTTPException(status_code=400, detail="Character Limit Exceeded")
+        
+    def validate_education(self, degreeName, stream, university, fromDate):
+        if not degreeName:
+            raise HTTPException(status_code=404, detail="Please select a degree")
+        if not stream:
+            raise HTTPException(status_code=404, detail="Please select a stream")
+        if not university:
+            raise HTTPException(status_code=404, detail="Please select a university")
+        if not fromDate:
+            raise HTTPException(status_code=404, detail="Please enter the from date")
+        
+    def validate_experience(self, company, jobRole, description, fromDate):
+        if not company:
+            raise HTTPException(status_code=404, detail="Please enter a company")
+        if not jobRole:
+            raise HTTPException(status_code=404, detail="Please enter a job role")
+        if not description:
+            raise HTTPException(status_code=404, detail="Please enter a descritpion")
+        if not fromDate:
+            raise HTTPException(status_code=404, detail="Please enter the from date")
+        
+    def validate_project(self, project_name, project_url, description, from_date):
+        if not project_name:
+            raise HTTPException(status_code=404, detail="Please enter a company")
+        if not project_url:
+            raise HTTPException(status_code=404, detail="Please enter a job role")
+        if not description:
+            raise HTTPException(status_code=404, detail="Please enter a descritpion")
+        if not from_date:
+            raise HTTPException(status_code=404, detail="Please enter the from date")
+        
+    def validate_skill(self, skill_name):
+        if not skill_name:
+            raise HTTPException(status_code=404, detail="Please enter a Skill")
+        
+    def validate_achievement(self, achivement_name, date):
+        if not achivement_name:
+            raise HTTPException(status_code=404, detail="Please enter the Achivement Name")
+        if not date:
+            raise HTTPException(status_code=404, detail="Please enter a date")
+        
+    def validate_certification(self, course_name, issued_by, certificate_url):
+        if not course_name:
+            raise HTTPException(status_code=404, detail="Please enter the Course")
+        if not issued_by:
+            raise HTTPException(status_code=404, detail="Please enter the Issuer")
+        if not certificate_url:
+            raise HTTPException(status_code=404, detail="Please enter a Certificate URL")
+        
+    def validate_profile(self, mobile, github_url, linkedin_url, twitter_url, behance_url):
+        if not mobile.isdigit():
+            raise HTTPException(status_code=400, detail="Mobile number must contain only digits")
+
+        if len(mobile) > mobileNumberLimit:
+            raise HTTPException(status_code=400, detail="Mobile number character limit exceeded")
+        
+        if len(github_url) > URLLimit:
+            raise HTTPException(status_code=400, detail="GitHub URL character limit exceeded")
+        
+        if len(linkedin_url) > URLLimit:
+            raise HTTPException(status_code=400, detail="LinkedIn URL character limit exceeded")
+        
+        if len(twitter_url) > URLLimit:
+            raise HTTPException(status_code=400, detail="Twitter URL character limit exceeded")
+        
+        if len(behance_url) > URLLimit:
+            raise HTTPException(status_code=400, detail="Behance URL character limit exceeded")
+
+        
+
+        
+
+        
+    
 
 
 def get_validation_service(
