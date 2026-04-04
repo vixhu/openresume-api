@@ -3,7 +3,7 @@ from datetime import date
 from typing import Optional
 
 
-class Experience(BaseModel):
+class ExperienceCreate(BaseModel):
     userId: int
     company: str
     jobRole: str

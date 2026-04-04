@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from app.schemas.achievements import Achievement
 from app.schemas.certifications import Certification
 from app.schemas.educations import Education
-from app.schemas.experiences import Experience
+from app.schemas.experiences import ExperienceCreate
 from app.schemas.projects import Project
 from app.schemas.profiles import Profile
 
@@ -14,7 +14,7 @@ class ResumeData(BaseModel):
     summary: str
     
     educations: List[Education]
-    experiences: List[Experience]
+    experiences: List[ExperienceCreate]
     projects: List[Project]
     skills: List[str] 
     achievements: List[Achievement] 
