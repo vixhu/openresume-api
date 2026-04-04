@@ -62,25 +62,25 @@ class AuthService:
                                                     location=user_create.resume.location)
 
         self.validation_serivce.validate_project(projectName=user_create.resume.projectName,
-                                                projectURL=user_create.resume.projectURL,
-                                                description=user_create.resume.projectDescription,
-                                                fromDate=user_create.resume.projectFromDate,
-                                                toDate=user_create.resume.projectToDate)
+                                                 projectURL=user_create.resume.projectURL,
+                                                 description=user_create.resume.projectDescription,
+                                                 fromDate=user_create.resume.projectFromDate,
+                                                 toDate=user_create.resume.projectToDate)
         
         self.validation_serivce.validate_skill(skillName=user_create.resume.skill)
 
         self.validation_serivce.validate_achievement(achivementName=user_create.resume.achievementName,
-                                                    achivementDate=user_create.resume.achievementDate)
+                                                     achivementDate=user_create.resume.achievementDate)
 
         self.validation_serivce.validate_certification(courseName=user_create.resume.courseName,
-                                                    issuedBy=user_create.resume.issuedBy,
-                                                    certificateURL=user_create.resume.certificateURL)
+                                                       issuedBy=user_create.resume.issuedBy,
+                                                       certificateURL=user_create.resume.certificateURL)
         
         self.validation_serivce.validate_profile(mobile=user_create.resume.mobile,
-                                                githubURL=user_create.resume.githubURL,
-                                                linkedinURL=user_create.resume.linkedinURL,
-                                                twitterURL=user_create.resume.twitterURL,
-                                                behanceURL=user_create.resume.behanceURL)
+                                                 githubURL=user_create.resume.githubURL,
+                                                 linkedinURL=user_create.resume.linkedinURL,
+                                                 twitterURL=user_create.resume.twitterURL,
+                                                 behanceURL=user_create.resume.behanceURL)
 
         self.validation_serivce.check_email_validity(user_create.email)
         self.user_service.check_if_email_exists(user_create.email)
@@ -92,7 +92,7 @@ class AuthService:
 
 
 
-        
+
         await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
