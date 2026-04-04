@@ -13,7 +13,7 @@ class PasswordPolicySettings(BaseModel):
     passwordExpiryDays: int = 90
 
 class PasswordValidationRequest(BaseModel):
-    password: constr(minLength=1)  
+    password: constr(min_length=1)  
 
 class PasswordValidationSuccess(BaseModel):
-    password: constr(minLength=1)  
+    password: constr(min_length=1)  
