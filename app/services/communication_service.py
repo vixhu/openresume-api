@@ -1,6 +1,5 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
-
 import httpx
 import resend
 from app.database import get_db
@@ -40,7 +39,7 @@ class CommunicationService:
         self.logo_path = logo_path
 
     
-    async def _send_sms_via_email(self, email: str, firstname: str, otp_code: str):
+    async def _send_sms_via_email(self, email: str, firstname: str, otpCode: str):
         try:
 
             html_content = """<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -105,7 +104,7 @@ class CommunicationService:
                                                     <td align="center" data-id="__react-email-column" style="margin:0;padding:0;padding-bottom:25px">
                                                         <div style="margin:0;padding:14px 28px;display:inline-block;font-size:26px;letter-spacing:6px;font-weight:600;color:#111827;background:#f3f4f6;border-radius:8px">
                                                         <p style="margin:0;padding:0">
-                                                            <span>{otp_code}</span>
+                                                            <span>{otpCode}</span>
                                                         </p>
                                                         </div>
                                                     </td>
@@ -148,7 +147,7 @@ class CommunicationService:
     </html>"""
 
             # Inject values directly into the HTML
-            html_content = html_content.format(firstname=firstname, otp_code=otp_code)
+            html_content = html_content.format(firstname=firstname, otpCode=otpCode)
 
             params: resend.Emails.SendParams = {
                 "from": "Supersume <resume@vichu.xyz>",
