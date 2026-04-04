@@ -10,8 +10,8 @@ class Project(Base):
     user_id = Column(Integer, nullable=False)
 
     project_name = Column(String(100), nullable=False)
-    project_url = Column(String(255), nullable=True)
-    description = Column(String(500), nullable=False)
+    project_url = Column(String(1000), nullable=True)
+    description = Column(String(2000), nullable=False)
 
     from_date = Column(Date, nullable=False)
     to_date = Column(Date, nullable=True)
