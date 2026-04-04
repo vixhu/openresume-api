@@ -1,42 +1,70 @@
 from datetime import date
-
+from typing import List, Optional
 from pydantic import BaseModel
 
-class UserCreate(BaseModel):
-    username: str
-    firstname: str
-    lastname: str
-    summary: str
+class Education(BaseModel):
     degreeName: str
     stream: str
     university: str
-    educationFromDate: str
-    educationToDate: str
+    fromDate: date
+    toDate: date
     cgpa: str
-    company:str
+
+class Experience(BaseModel):
+    company: str
     jobRole: str
-    experienceDescription: str
-    experienceFromDate: date
-    experienceToDate: date
+    description: str
+    fromDate: date
+    toDate: date
     location: str
-    projectName: str
-    projectURL: str
-    projectDescription: str
-    projectFromDate: date
-    projectToDate: date
-    skill: str
-    achievementName: str
-    achievementDate: date
+
+
+class Project(BaseModel):
+    name: str
+    url: str
+    description: str
+    fromDate: date
+    toDate: date
+
+
+class Achievement(BaseModel):
+    name: str
+    date: date
+
+
+class Certification(BaseModel):
     courseName: str
     issuedBy: str
     certificateURL: str
-    mobile: int
-    githubURL: str
-    linkedinURL: str
-    twitterURL: str
-    behanceURL: str  
+
+
+class Profiles(BaseModel):
+    mobile: Optional[str] = None  
+    githubURL: Optional[str] = None
+    linkedinURL: Optional[str] = None
+    twitterURL: Optional[str] = None
+    behanceURL: Optional[str] = None
+
+
+class ResumeData(BaseModel):
+    firstname: str
+    lastname: str
+    summary: str
+    
+    educations: List[Education]
+    experiences: List[Experience]
+    projects: List[Project]
+    skills: List[str] 
+    achievements: List[Achievement] 
+    certifications: List[Certification] 
+    profiles: Optional[Profiles] = None 
+    
+
+class UserCreate(BaseModel):
+    username: str
     email: str
     password: str
+    resume: Optional[ResumeData] = None
 
 
 class UserResponse(BaseModel):
