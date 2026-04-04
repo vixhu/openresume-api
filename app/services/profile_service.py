@@ -164,13 +164,13 @@ class ProfileService:
     def add_experience(self, experience: ExperienceCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        self.validation_service.validate_experience(userId = ExperienceCreate.userId,
-                                                    company = ExperienceCreate.company, 
-                                                    jobRole = ExperienceCreate.jobRole, 
-                                                    description = ExperienceCreate.description, 
-                                                    fromDate = ExperienceCreate.fromDate,
-                                                    toDate = ExperienceCreate.toDate,
-                                                    location = ExperienceCreate.location)
+        self.validation_service.validate_experience(userId = experience.userId,
+                                                    company = experience.company, 
+                                                    jobRole = experience.jobRole, 
+                                                    description = experience.description, 
+                                                    fromDate = experience.fromDate,
+                                                    toDate = experience.toDate,
+                                                    location = experience.location)
     
         add_experience = Experience(
             user_id = experience.userId,
@@ -193,13 +193,13 @@ class ProfileService:
     def update_experience(self, experience: ExperienceUpdate , token):
         user = self.user_service.get_user_from_token(token)
 
-        self.validation_service.validate_experience(userId = ExperienceCreate.userId,
-                                                    company = ExperienceCreate.company, 
-                                                    jobRole = ExperienceCreate.jobRole, 
-                                                    description = ExperienceCreate.description, 
-                                                    fromDate = ExperienceCreate.fromDate,
-                                                    toDate = ExperienceCreate.toDate,
-                                                    location = ExperienceCreate.location)
+        self.validation_service.validate_experience(userId = experience.userId,
+                                                    company = experience.company, 
+                                                    jobRole = experience.jobRole, 
+                                                    description = experience.description, 
+                                                    fromDate = experience.fromDate,
+                                                    toDate = experience.toDate,
+                                                    location = experience.location)
         
         experience_record = self.db.query(Experience).filter(Experience.id == experience.id, Experience.userId == experience.userId).first()
 
@@ -235,12 +235,12 @@ class ProfileService:
     def add_project(self, project: ProjectCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        self.validation_service.validate_project(userId = ProjectCreate.userId,
-                                                projectName= ProjectCreate.name, 
-                                                projectUrl= ProjectCreate.projectUrl,
-                                                description = ProjectCreate.description, 
-                                                fromDate = ProjectCreate.fromDate,
-                                                toDate = ProjectCreate.toDate)
+        self.validation_service.validate_project(userId = project.userId,
+                                                projectName= project.name, 
+                                                projectUrl= project.projectUrl,
+                                                description = project.description, 
+                                                fromDate = project.fromDate,
+                                                toDate = project.toDate)
         
         add_project = Project(
             user_id = project.user_id,
