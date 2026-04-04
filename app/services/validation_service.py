@@ -3,6 +3,15 @@ from email_validator import validate_email, EmailNotValidError
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.models.achievements import Achievement
+from app.models.certifications import Certification
+from app.models.degree_levels import DegreeLevel
+from app.models.educations import Education
+from app.models.experiences import Experience
+from app.models.projects import Project
+from app.models.skills import Skill
+from app.models.streams import Stream
+from app.models.universities import University
 from app.models.users import User
 from app.schemas.password_policy_settings import PasswordPolicySettings
 from app.services.user_service import UserService, get_user_service
@@ -14,6 +23,12 @@ URLLimit = 2000
 companyLimit = 100
 jobRoleLimit = 100
 descriptionLimit = 500
+projectNameLimit = 1000
+projectDescriptionLimit = 2000
+projectURLLimit = 1000
+skillNameLimit = 50
+
+
 
 class ValidationService:
     def __init__(self, db, 
@@ -93,24 +108,50 @@ class ValidationService:
         if username:
             raise HTTPException(status_code=400, detail="Username already exists")
         
-    def validate_summary(self, summary):
+    def validate_summary(self,userId, summary, token):
+        self.validate_user_id(userId=userId)
+        
         if not summary:
             raise HTTPException(status_code=404, detail="Please enter the summary")
         if len(summary) > summaryLimit:
             raise HTTPException(status_code=400, detail="Character Limit Exceeded")
         
-    def validate_education(self, degreeName, stream, university, fromDate):
+    def validate_education(self, userId, degreeName, stream, university, fromDate, toDate, cgpa):
+        
         if not degreeName:
             raise HTTPException(status_code=404, detail="Please select a degree")
+        if degreeName not in self.db.query(DegreeLevel).filter(id == degreeName).first():
+            raise HTTPException(status_code=404, detail="Please enter a valid degree")
+        
         if not stream:
             raise HTTPException(status_code=404, detail="Please select a stream")
+        if stream not in self.db.query(Stream).filter(id == stream).first():
+            raise HTTPException(status_code=404, detail="Please enter a valid stream")
+        
+        if degreeName and stream not in self.db.query(Stream).filter(Stream.degree_level_id == degreeName,Stream.id == stream).first():
+            raise HTTPException(status_code=404, detail="Please enter a valid degree & stream")
+            
         if not university:
             raise HTTPException(status_code=404, detail="Please select a university")
+        if university not in self.db.query(University).filter(id == university).first():
+            raise HTTPException(status_code=404, detail="Please enter a valid university")
+        
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
-    def validate_experience(self, userId, company, jobRole, description, fromDate):
-        self.validate_user_id(userId=userId)
+        if self.db.query(Education).filter(
+            user_id = userId,
+            degreeName = degreeName,
+            stream = stream,
+            university = university,
+            from_date = fromDate,
+            to_date = toDate,
+            cgpa = cgpa
+        ):
+            raise HTTPException(status_code=400, detail="Education already exists")
+            
+        
+    def validate_experience(self, userId, company, jobRole, description, fromDate, toDate, location):
         
         if not company:
             raise HTTPException(status_code=404, detail="Please enter a company")
@@ -130,51 +171,102 @@ class ValidationService:
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
-    def validate_project(self, project_name, project_url, description, from_date):
-        if not project_name:
-            raise HTTPException(status_code=404, detail="Please enter a company")
-        if not project_url:
-            raise HTTPException(status_code=404, detail="Please enter a job role")
+        if self.db.query(Experience).filter(
+            user_id = userId,
+            company = company,
+            job_role = jobRole,
+            description = description,
+            from_date = fromDate,
+            to_date = toDate,
+            location = location
+        ):
+            raise HTTPException(status_code=400, detail="Experience already exists")
+        
+    def validate_project(self, userId, projectName, projectUrl, description, fromDate, toDate):
+
+        if not projectName:
+            raise HTTPException(status_code=404, detail="Please enter a Project")
+        if len(projectName) > projectNameLimit:
+            raise HTTPException(status_code=400, detail="Project character limit exceeded")
+        
+        if len(projectUrl) > projectURLLimit:
+            raise HTTPException(status_code=400, detail="Project URL character limit exceeded")
+        
         if not description:
             raise HTTPException(status_code=404, detail="Please enter a descritpion")
-        if not from_date:
+        if len(description) > projectDescriptionLimit:
+            raise HTTPException(status_code=400, detail="Project Description character limit exceeded")
+        
+        if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
-    def validate_skill(self, skill_name):
-        if not skill_name:
-            raise HTTPException(status_code=404, detail="Please enter a Skill")
+        if self.db.query(Project).filter(
+            user_id = userId,
+            project_name = projectName,
+            project_url = projectUrl,
+            description = description,
+            from_date = fromDate,
+            to_date = toDate,
+        ):
+            raise HTTPException(status_code=400, detail="Project already exists")
         
-    def validate_achievement(self, achivement_name, date):
-        if not achivement_name:
+    def validate_skill(self, userId, skillName):
+
+        if not skillName:
+            raise HTTPException(status_code=404, detail="Please enter a Skill")
+        if skillName in self.db.query(Skill).filter(Skill.user_id == userId, Skill.skill_name == skillName).first():
+            raise HTTPException(status_code=400, detail="Skill already exists")
+        
+        if len(skillName) > skillNameLimit:
+            raise HTTPException(status_code=400, detail="Skill name character limit exceeded")
+        
+        if self.db.query(Skill).filter(user_id = userId, skill_name = skillName):
+            raise HTTPException(status_code=400, detail="Skill already exists")
+        
+    def validate_achievement(self, userId, achivementName, date):
+
+        if not achivementName:
             raise HTTPException(status_code=404, detail="Please enter the Achivement Name")
         if not date:
             raise HTTPException(status_code=404, detail="Please enter a date")
         
-    def validate_certification(self, course_name, issued_by, certificate_url):
-        if not course_name:
+        if self.db.query(Achievement).filter(user_id = userId,
+                                             achivement_name = achivementName, 
+                                             date = date):
+            raise HTTPException(status_code=400, detail="Achievement already exists")
+        
+    def validate_certification(self, userId, courseName, issuedBy, certificateURL):
+
+        if not courseName:
             raise HTTPException(status_code=404, detail="Please enter the Course")
-        if not issued_by:
+        if not issuedBy:
             raise HTTPException(status_code=404, detail="Please enter the Issuer")
-        if not certificate_url:
+        if not certificateURL:
             raise HTTPException(status_code=404, detail="Please enter a Certificate URL")
         
-    def validate_profile(self, mobile, github_url, linkedin_url, twitter_url, behance_url):
+        if self.db.query(Certification).filter(user_id = userId,
+                                             course_name = courseName,
+                                             issued_by = issuedBy, 
+                                             certificate_url = certificateURL):
+            raise HTTPException(status_code=400, detail="Certification already exists")
+        
+    def validate_profile(self, mobile, githubURL, linkedinURL, twitterURL, behanceURL):
         if not mobile.isdigit():
             raise HTTPException(status_code=400, detail="Mobile number must contain only digits")
 
         if len(mobile) > mobileNumberLimit:
             raise HTTPException(status_code=400, detail="Mobile number character limit exceeded")
         
-        if len(github_url) > URLLimit:
+        if len(githubURL) > URLLimit:
             raise HTTPException(status_code=400, detail="GitHub URL character limit exceeded")
         
-        if len(linkedin_url) > URLLimit:
+        if len(linkedinURL) > URLLimit:
             raise HTTPException(status_code=400, detail="LinkedIn URL character limit exceeded")
         
-        if len(twitter_url) > URLLimit:
+        if len(twitterURL) > URLLimit:
             raise HTTPException(status_code=400, detail="Twitter URL character limit exceeded")
         
-        if len(behance_url) > URLLimit:
+        if len(behanceURL) > URLLimit:
             raise HTTPException(status_code=400, detail="Behance URL character limit exceeded")
 
     
@@ -184,7 +276,7 @@ class ValidationService:
         if userId not in self.db.query(User).id == userId.first():
             raise HTTPException(status_code=404, detail="Please enter a Valid UserID")
             
-
+    
         
 
         
