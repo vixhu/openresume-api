@@ -1,9 +1,9 @@
 from pydantic import BaseModel
 from datetime import date
 
-class AchievementCreate(BaseModel):
-    user_id: int
-    achievement_name: str
+class Achievement(BaseModel):
+    userId: int
+    name: str
     date: date
 
 class AchievementCreateResponse(BaseModel):
