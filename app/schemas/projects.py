@@ -4,8 +4,8 @@ from typing import Optional
 
 class ProjectCreate(BaseModel):
     userId: int
-    name: str
-    url: Optional[HttpUrl] = None
+    projectName: str
+    projectURL: Optional[HttpUrl] = None
     description: str
     fromDate: date
     toDate: Optional[date] = None
@@ -13,8 +13,8 @@ class ProjectCreate(BaseModel):
 class ProjectUpdate(BaseModel):
     id: int
     userId: int
-    name: str
-    url: Optional[HttpUrl] = None
+    projectName: str
+    projectURL: Optional[HttpUrl] = None
     description: str
     fromDate: date
     toDate: Optional[date] = None
