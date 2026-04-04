@@ -1,7 +1,7 @@
 from typing import Optional
 from pydantic import BaseModel
 
-class Profile(BaseModel):
+class ProfileCreate(BaseModel):
     mobile: Optional[str] = None  
     githubURL: Optional[str] = None
     linkedinURL: Optional[str] = None

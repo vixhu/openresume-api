@@ -1,39 +1,30 @@
-from datetime import date
 from typing import List, Optional
 from pydantic import BaseModel
-from app.schemas.achievements import Achievement
-from app.schemas.certifications import Certification
-from app.schemas.educations import Education
+from app.schemas.achievements import AchievementCreate
+from app.schemas.certifications import CertificationCreate
+from app.schemas.educations import EducationCreate
 from app.schemas.experiences import ExperienceCreate
-from app.schemas.projects import Project
-from app.schemas.profiles import Profile
+from app.schemas.profiles import ProfileCreate
+from app.schemas.projects import ProjectCreate
 
 class ResumeData(BaseModel):
     firstname: str
     lastname: str
     summary: str
     
-    educations: List[Education]
+    educations: List[EducationCreate]
     experiences: List[ExperienceCreate]
-    projects: List[Project]
+    projects: List[ProjectCreate]
     skills: List[str] 
-    achievements: List[Achievement] 
-    certifications: List[Certification] 
-    profiles: Optional[Profile] = None 
+    achievements: List[AchievementCreate] 
+    certifications: List[CertificationCreate] 
+    profiles: Optional[ProfileCreate] = None 
     
-
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
     resume: Optional[ResumeData] = None
-
-
-class UserResponse(BaseModel):
-    username: str
-    firstname: str
-    lastname: str
-    email: str
 
 class UserUpdate(BaseModel):
     id: int
@@ -42,9 +33,3 @@ class UserUpdate(BaseModel):
     lastname: str
     email: str
     password: str
-
-class UserUpdateResponse(BaseModel):
-    username: str
-    firstname: str
-    lastname: str
-    email: str

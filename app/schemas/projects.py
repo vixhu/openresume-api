@@ -2,7 +2,6 @@ from pydantic import BaseModel, HttpUrl
 from datetime import date
 from typing import Optional
 
-
 class ProjectCreate(BaseModel):
     userId: int
     name: str
