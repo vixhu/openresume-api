@@ -236,12 +236,11 @@ class ProfileService:
         user = self.user_service.get_user_from_token(token)
 
         self.validation_service.validate_project(userId = ProjectCreate.userId,
-                                                company = ProjectCreate.company, 
-                                                jobRole = ProjectCreate.jobRole, 
+                                                projectName= ProjectCreate.name, 
+                                                projectUrl= ProjectCreate.projectUrl,
                                                 description = ProjectCreate.description, 
                                                 fromDate = ProjectCreate.fromDate,
-                                                toDate = ProjectCreate.toDate,
-                                                location = ProjectCreate.location)
+                                                toDate = ProjectCreate.toDate)
         
         add_project = Project(
             user_id = project.user_id,
