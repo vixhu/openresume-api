@@ -1,7 +1,7 @@
 from pydantic import BaseModel, HttpUrl
 from typing import Optional
 
-class Certification(BaseModel):
+class CertificationCreate(BaseModel):
     userId: int
     courseName: str
     issuedBy: str

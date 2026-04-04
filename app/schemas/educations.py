@@ -2,8 +2,7 @@ from pydantic import BaseModel
 from datetime import date
 from typing import Optional
 
-
-class Education(BaseModel):
+class EducationCreate(BaseModel):
     userId: int
     degreeName: str
     stream: str

@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from datetime import date
 
-class Achievement(BaseModel):
+class AchievementCreate(BaseModel):
     userId: int
     achivementName: str
     date: date
