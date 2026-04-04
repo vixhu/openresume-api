@@ -6,10 +6,10 @@ class OTPTypeEnum(str, Enum):
     EMAIL = "EMAIL"
 
 class OTPCreate(BaseModel):
-    user_id: int
-    otp_code: str
-    otp_type: OTPTypeEnum
-    expires_at: datetime
+    userId: int
+    otpCode: str
+    otpType: OTPTypeEnum
+    expiresAt: datetime
 
 class OTPResponse(BaseModel):
     message: str
