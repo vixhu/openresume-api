@@ -34,18 +34,53 @@ class AuthService:
         self.otp_service = otp_service
 
     async def register_user(self, user_create: UserCreate):
+
         if not self.validation_serivce.check_username_validity(user_create.username):
             raise HTTPException(status_code=400, detail="Please try another username")
-        
         self.user_service.check_if_username_exists(user_create.username)
+
         if not self.validation_serivce.check_firstname_validity(user_create.firstname):
             raise HTTPException(status_code=400, detail="Please try another firstname")
+        
         if not self.validation_serivce.check_lastname_validity(user_create.lastname):
             raise HTTPException(status_code=400, detail="Please try another lastname")
         
-
+        self.validation_serivce.validate_summary(summary=user_create.resume.summary)
         
+        self.validation_serivce.validate_education(degreeName=user_create.resume.degreeName,
+                                                   stream=user_create.resume.stream,
+                                                   university=user_create.resume.university,
+                                                   fromDate=user_create.resume.educationFromDate,
+                                                   toDate=user_create.resume.educationToDate,
+                                                   cgpa=user_create.resume.cgpa)
+        
+        self.validation_serivce.validate_experience(company=user_create.resume.company,
+                                                    jobRole=user_create.resume.jobRole,
+                                                    description=user_create.resume.experienceDescription,
+                                                    fromDate=user_create.resume.experienceFromDate,
+                                                    toDate=user_create.resume.experienceToDate,
+                                                    location=user_create.resume.location)
 
+        self.validation_serivce.validate_project(projectName=user_create.resume.projectName,
+                                                projectURL=user_create.resume.projectURL,
+                                                description=user_create.resume.projectDescription,
+                                                fromDate=user_create.resume.projectFromDate,
+                                                toDate=user_create.resume.projectToDate)
+        
+        self.validation_serivce.validate_skill(skillName=user_create.resume.skill)
+
+        self.validation_serivce.validate_achievement(achivementName=user_create.resume.achievementName,
+                                                    achivementDate=user_create.resume.achievementDate)
+
+        self.validation_serivce.validate_certification(courseName=user_create.resume.courseName,
+                                                    issuedBy=user_create.resume.issuedBy,
+                                                    certificateURL=user_create.resume.certificateURL)
+        
+        self.validation_serivce.validate_profile(mobile=user_create.resume.mobile,
+                                                githubURL=user_create.resume.githubURL,
+                                                linkedinURL=user_create.resume.linkedinURL,
+                                                twitterURL=user_create.resume.twitterURL,
+                                                behanceURL=user_create.resume.behanceURL)
 
         self.validation_serivce.check_email_validity(user_create.email)
         self.user_service.check_if_email_exists(user_create.email)
@@ -63,7 +98,7 @@ class AuthService:
             "firstname": new_user.firstname,
             "lastname": new_user.lastname,
             "email": new_user.email,
-            'temptoken': temp_token
+            "temptoken": temp_token
 
         }
 
