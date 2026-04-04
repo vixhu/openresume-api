@@ -3,13 +3,13 @@ from datetime import date
 from typing import Optional
 
 
-class EducationCreate(BaseModel):
-    user_id: int
-    degree_name: str
+class Education(BaseModel):
+    userId: int
+    degreeName: str
     stream: str
     university: str
-    from_date: date
-    to_date: Optional[date] = None
+    fromDate: date
+    toDate: Optional[date] = None
     cgpa: Optional[float] = None
 
 
