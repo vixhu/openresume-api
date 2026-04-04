@@ -5,15 +5,21 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.users import User
 from app.schemas.password_policy_settings import PasswordPolicySettings
+from app.services.user_service import UserService, get_user_service
 
 
 summaryLimit = 150
 mobileNumberLimit = 15
 URLLimit = 2000
+companyLimit = 100
+jobRoleLimit = 100
+descriptionLimit = 500
 
 class ValidationService:
-    def __init__(self, db):
+    def __init__(self, db, 
+                 user_service : UserService):
         self.db = db
+        self.user_service = user_service
 
     @staticmethod
     def check_username_validity(username: str) -> bool:
@@ -103,13 +109,24 @@ class ValidationService:
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
-    def validate_experience(self, company, jobRole, description, fromDate):
+    def validate_experience(self, userId, company, jobRole, description, fromDate):
+        self.validate_user_id(userId=userId)
+        
         if not company:
             raise HTTPException(status_code=404, detail="Please enter a company")
+        if len(company) > companyLimit:
+            raise HTTPException(status_code=400, detail="Company character limit exceeded")
+        
         if not jobRole:
             raise HTTPException(status_code=404, detail="Please enter a job role")
+        if len(company) > jobRoleLimit:
+            raise HTTPException(status_code=400, detail="Job Role character limit exceeded")
+        
         if not description:
             raise HTTPException(status_code=404, detail="Please enter a descritpion")
+        if len(company) > descriptionLimit:
+            raise HTTPException(status_code=400, detail="Description character limit exceeded")
+        
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
@@ -160,7 +177,13 @@ class ValidationService:
         if len(behance_url) > URLLimit:
             raise HTTPException(status_code=400, detail="Behance URL character limit exceeded")
 
-        
+    
+    def validate_user_id(self, userId):
+        if not userId:
+            raise HTTPException(status_code=404, detail="Please enter a UserID")
+        if userId not in self.db.query(User).id == userId.first():
+            raise HTTPException(status_code=404, detail="Please enter a Valid UserID")
+            
 
         
 
@@ -169,5 +192,6 @@ class ValidationService:
 
 
 def get_validation_service(
-        db: Session = Depends(get_db)) -> ValidationService:
-    return ValidationService(db)
+        db: Session = Depends(get_db),
+        user_service = Depends(get_user_service)) -> ValidationService:
+    return ValidationService(db, user_service)
