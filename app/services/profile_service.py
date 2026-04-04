@@ -173,13 +173,13 @@ class ProfileService:
                                                     location = ExperienceCreate.location)
     
         add_experience = Experience(
-            user_id = experience_create.user_id,
-            job_role = experience_create.job_role,
-            company = experience_create.company,
-            description = experience_create.description if experience_create.description else None,
-            from_date = experience_create.from_date,
-            to_date = experience_create.to_date if experience_create.to_date else None,
-            location = experience_create.location,
+            user_id = experience.userId,
+            job_role = experience.jobRole,
+            company = experience.company,
+            description = experience.description if experience.description else None,
+            from_date = experience.fromDate,
+            to_date = experience.toDate if experience.toDate else None,
+            location = experience.location,
             created_by = user.id,
             created_at = datetime.now()
         )
@@ -190,46 +190,36 @@ class ProfileService:
             "message": "Experience added successfully"
         }
     
-    def update_experience(self, experience_update: ExperienceUpdate , token):
+    def update_experience(self, experience: ExperienceUpdate , token):
         user = self.user_service.get_user_from_token(token)
 
-        if not experience_update.id:
-            raise HTTPException(status_code=404, detail="Please enter the experience id")
+        self.validation_service.validate_experience(userId = ExperienceCreate.userId,
+                                                    company = ExperienceCreate.company, 
+                                                    jobRole = ExperienceCreate.jobRole, 
+                                                    description = ExperienceCreate.description, 
+                                                    fromDate = ExperienceCreate.fromDate,
+                                                    toDate = ExperienceCreate.toDate,
+                                                    location = ExperienceCreate.location)
         
-        experience = self.db.query(Experience).filter(Experience.id == experience_update.id).first()
-        if not experience:
-            raise HTTPException(status_code=404, detail="Experience not found")
-        
-        check = self.db.query(Experience).filter(Experience.id == experience_update.id, Experience.user_id == experience_update.user_id).first()
-        if not check:
-            raise HTTPException(status_code=404, detail="No record found")
-        
-        if not experience_update.job_role:
-            raise HTTPException(status_code=404, detail="Please enter the job role")
-        if not experience_update.company:
-            raise HTTPException(status_code=404, detail="Please enter the company")
-        if not experience_update.from_date:
-            raise HTTPException(status_code=404, detail="Please enter from date")
-        if not experience_update.location:
-            raise HTTPException(status_code=404, detail="Please enter the location")
-        
-        experience.company = experience_update.company
-        experience.description = experience_update.description if experience_update.description else None
-        experience.from_date = experience_update.from_date
-        experience.to_date = experience_update.to_date if experience_update.to_date else None
-        experience.location = experience_update.location
-        experience.updated_by = user.id
-        experience.updated_at = datetime.now()
+        experience_record = self.db.query(Experience).filter(Experience.id == experience.id, Experience.userId == experience.userId).first()
+
+        experience_record.company = experience.company
+        experience_record.description = experience.description if experience.description else None
+        experience_record.from_date = experience.fromDate
+        experience_record.to_date = experience.toDate if experience.toDate else None
+        experience_record.location = experience.location
+        experience_record.updated_by = user.id
+        experience_record.updated_at = datetime.now()
 
         self.db.commit()
         return{
             "message": "Experience updated successfully"
         }
 
-    def delete_experience(self, experience_id: int, token):
+    def delete_experience(self, experienceId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        experience = self.db.query(Experience).filter(Experience.id == experience_id).first()
+        experience = self.db.query(Experience).filter(Experience.id == experienceId).first()
         if not experience:
             raise HTTPException(status_code=404, detail="Experience not found")
 
@@ -242,25 +232,24 @@ class ProfileService:
             "message": "Experience deleted successfully"
         }
     
-    def add_project(self, project_create: ProjectCreate, token):
+    def add_project(self, project: ProjectCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not project_create.user_id:
-            raise HTTPException(status_code=404, detail="Please enter the user id")
-        if not project_create.project_name:
-            raise HTTPException(status_code=404, detail="Please enter the project name")
-        if not project_create.description:
-            raise HTTPException(status_code=404, detail="Please enter the description")
-        if not project_create.from_date:
-            raise HTTPException(status_code=404, detail="Please enter from date")
+        self.validation_service.validate_project(userId = ProjectCreate.userId,
+                                                company = ProjectCreate.company, 
+                                                jobRole = ProjectCreate.jobRole, 
+                                                description = ProjectCreate.description, 
+                                                fromDate = ProjectCreate.fromDate,
+                                                toDate = ProjectCreate.toDate,
+                                                location = ProjectCreate.location)
         
         add_project = Project(
-            user_id = project_create.user_id,
-            project_name = project_create.project_name,
-            project_url = project_create.project_url if project_create.project_url else None,
-            description = project_create.description,
-            from_date = project_create.from_date ,
-            to_date = project_create.to_date if project_create.to_date else None,
+            user_id = project.user_id,
+            project_name = project.project_name,
+            project_url = project.project_url if project.project_url else None,
+            description = project.description,
+            from_date = project.from_date ,
+            to_date = project.to_date if project.to_date else None,
             created_by = user.id,
             created_at = datetime.now()
         )
