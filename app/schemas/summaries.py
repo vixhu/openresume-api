@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-class SummaryCreate(BaseModel):
+class Summary(BaseModel):
     summary: str
 
 class SummaryCreateResponse(BaseModel):

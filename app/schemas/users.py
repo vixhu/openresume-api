@@ -1,50 +1,12 @@
 from datetime import date
 from typing import List, Optional
 from pydantic import BaseModel
-
-class Education(BaseModel):
-    degreeName: str
-    stream: str
-    university: str
-    fromDate: date
-    toDate: date
-    cgpa: str
-
-class Experience(BaseModel):
-    company: str
-    jobRole: str
-    description: str
-    fromDate: date
-    toDate: date
-    location: str
-
-
-class Project(BaseModel):
-    name: str
-    url: str
-    description: str
-    fromDate: date
-    toDate: date
-
-
-class Achievement(BaseModel):
-    name: str
-    date: date
-
-
-class Certification(BaseModel):
-    courseName: str
-    issuedBy: str
-    certificateURL: str
-
-
-class Profiles(BaseModel):
-    mobile: Optional[str] = None  
-    githubURL: Optional[str] = None
-    linkedinURL: Optional[str] = None
-    twitterURL: Optional[str] = None
-    behanceURL: Optional[str] = None
-
+from app.schemas.achievements import Achievement
+from app.schemas.certifications import Certification
+from app.schemas.educations import Education
+from app.schemas.experiences import Experience
+from app.schemas.projects import Project
+from app.schemas.profiles import Profile
 
 class ResumeData(BaseModel):
     firstname: str
@@ -57,7 +19,7 @@ class ResumeData(BaseModel):
     skills: List[str] 
     achievements: List[Achievement] 
     certifications: List[Certification] 
-    profiles: Optional[Profiles] = None 
+    profiles: Optional[Profile] = None 
     
 
 class UserCreate(BaseModel):

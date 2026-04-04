@@ -3,14 +3,14 @@ from datetime import date
 from typing import Optional
 
 
-class ExperienceCreate(BaseModel):
-    user_id: int
-    job_role: str
+class Experience(BaseModel):
+    userId: int
     company: str
-    description: Optional[str] = None
-    from_date: date
-    to_date: Optional[date] = None
-    location: str
+    jobRole: str
+    description: str
+    fromDate: date
+    toDate: Optional[date]
+    location: Optional[str]
 
 class ExperienceCreateResponse(BaseModel):
     user_id: int
