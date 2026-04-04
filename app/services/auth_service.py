@@ -88,6 +88,11 @@ class AuthService:
 
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
+
+
+
+
+        
         await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
