@@ -147,7 +147,7 @@ class ProfileService:
         user = self.user_service.get_user_from_token(token)
         self.validation_service.validate_summary(summary=summary)
                 
-        existing_summary = self.db.query(Summary).filter(Summary.id == summaryId).first()
+        existing_summary = self.db.query(Summary).filter(Summary.id == summaryId, Summary.user_id == user.id).first()
         if not existing_summary:
             raise HTTPException(status_code=404, detail="User Summary not found")
         
@@ -201,7 +201,7 @@ class ProfileService:
                                                     toDate = experience.toDate,
                                                     location = experience.location)
         
-        experience_record = self.db.query(Experience).filter(Experience.id == experience.id, Experience.userId == experience.userId).first()
+        experience_record = self.db.query(Experience).filter(Experience.id == experience.id, Experience.user_id == experience.userId).first()
 
         experience_record.company = experience.company
         experience_record.description = experience.description if experience.description else None
@@ -236,19 +236,19 @@ class ProfileService:
         user = self.user_service.get_user_from_token(token)
 
         self.validation_service.validate_project(userId = project.userId,
-                                                projectName= project.name, 
+                                                projectName= project.projectName, 
                                                 projectUrl= project.projectUrl,
                                                 description = project.description, 
                                                 fromDate = project.fromDate,
                                                 toDate = project.toDate)
         
         add_project = Project(
-            user_id = project.user_id,
-            project_name = project.project_name,
-            project_url = project.project_url if project.project_url else None,
+            user_id = project.userId,
+            project_name = project.projectName,
+            project_url = project.projectURL if project.projectURL else None,
             description = project.description,
-            from_date = project.from_date ,
-            to_date = project.to_date if project.to_date else None,
+            from_date = project.fromDate ,
+            to_date = project.toDate if project.toDate else None,
             created_by = user.id,
             created_at = datetime.now()
         )
@@ -265,13 +265,13 @@ class ProfileService:
         if not project.id:
             raise HTTPException(status_code=404, detail="Please enter the project id")
         
-        project_record = self.db.query(Project).filter(Project.id == project.id).first()
+        project_record = self.db.query(Project).filter(Project.id == project.id, Project.user_id == ).first()
         if not project_record:
             raise HTTPException(status_code=404, detail="Project not found")
         
         self.validation_service.validate_project(userId = project.userId,
-                                                projectName= project.name, 
-                                                projectUrl= project.projectUrl,
+                                                projectName= project.projectName, 
+                                                projectUrl= project.projectURL,
                                                 description = project.description, 
                                                 fromDate = project.fromDate,
                                                 toDate = project.toDate)
@@ -306,28 +306,25 @@ class ProfileService:
             "message": "Project deleted successfully"
         }
     
-    def add_education(self, education_create: EducationCreate, token):
+    def add_education(self, education: EducationCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not education_create.user_id:
-            raise HTTPException(status_code=404, detail="Please enter the user id")
-        if not education_create.degree_name:
-            raise HTTPException(status_code=404, detail="Please enter the degree name")
-        if not education_create.stream:
-            raise HTTPException(status_code=404, detail="Please enter the stream")
-        if not education_create.university:
-                raise HTTPException(status_code=404, detail="Please enter the university")
-        if not education_create.from_date:
-            raise HTTPException(status_code=404, detail="Please enter from date")
+        self.validation_service.validate_education(userId = education.userId,
+                                                    degreeName= education.degreeName, 
+                                                    stream= education.stream,
+                                                    university= education.university, 
+                                                    fromDate = education.fromDate,
+                                                    toDate = education.toDate,
+                                                    cgpa = education.cgpa)
         
         add_education = Education(
-            user_id = education_create.user_id,
-            degree_name = education_create.project_name,
-            stream = education_create.project_url,
-            university = education_create.description,
-            from_date = education_create.from_date ,
-            to_date = education_create.to_date if education_create.to_date else None,
-            cgpa = education_create.from_date if education_create.cgpa else None,
+            user_id = education.userId,
+            degree_name = education.degreeName,
+            stream = education.stream,
+            university = education.university,
+            from_date = education.fromDate ,
+            to_date = education.toDate if education.toDate else None,
+            cgpa = education.cgpa if education.cgpa else None,
             created_by = user.id,
             created_at = datetime.now()
         )
