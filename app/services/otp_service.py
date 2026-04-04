@@ -20,8 +20,7 @@ OTP_LENGTH = 6
 class OTPService:
 
     def __init__(self, db: Session,
-                communication_service: CommunicationService
-                ):
+                communication_service: CommunicationService):
         self.db = db
         self.communication_service=communication_service
 
@@ -30,13 +29,13 @@ class OTPService:
         return str(secrets.randbelow(10 ** NO_OF_DIGITS)).zfill(NO_OF_DIGITS)
 
 
-    async def process_otp(self, otp_type: str, user) -> OTPResponse:
+    async def process_otp(self, otpType: str, user):
         otp = self.generate_otp()
         expiry_time = datetime.now() + timedelta(minutes=OTP_EXPIRY_MINUTES)
         new_otp = OTPCode(
             user_id=user.id,
             otp_code=otp,
-            otp_type=otp_type,
+            otp_type=otpType,
             created_at=datetime.now(),
             created_by=1,
             expires_at=expiry_time,
@@ -45,23 +44,23 @@ class OTPService:
 
         self.db.add(new_otp)
         self.db.commit()
-        if otp_type == OTP_TYPE_EMAIL:
+        if otpType == OTP_TYPE_EMAIL:
             email = user.email 
             firstname = user.firstname
             await self.communication_service._send_sms_via_email(email,firstname,otp)
             
         return OTPResponse(
-            message=f"OTP sent successfully to {otp_type}",
+            message=f"OTP sent successfully to {otpType}",
             userId=user.id)
 
 
-    def verify_otp(self, otp_type: str, user: UserCreate, otp_code: str) -> OTPResponse:
-        self.check_otp_validity(otp_code)
+    def verify_otp(self, otpType: str, user: UserCreate, otpCode: str):
+        self.check_otp_validity(otpCode)
         otp_record = self.db.query(OTPCode).filter(
             and_(
                 OTPCode.user_id == user.id,
-                OTPCode.otp_type == otp_type,
-                OTPCode.otp_code == otp_code,
+                OTPCode.otp_type == otpType,
+                OTPCode.otp_code == otpCode,
                 OTPCode.is_used == False,
                 OTPCode.expires_at > datetime.now()
             )
@@ -71,28 +70,25 @@ class OTPService:
         otp_record.is_used = True
         otp_record.updated_at = datetime.now()
 
-        if otp_type == OTP_TYPE_EMAIL:
+        if otpType == OTP_TYPE_EMAIL:
             user.is_email_verified = True
             
-        self.invalidate_unused_otp(otp_type, User.id)
+        self.invalidate_unused_otp(otpType, User.id)
         self.db.commit()
         return OTPResponse(
-            message=f"{otp_type} verified successfully",
+            message=f"{otpType} verified successfully",
             userId=user.id
         )
 
 
-    def invalidate_unused_otp(self, otp_type: str, user_id: int):
-        last_otp_code = self.db.query(OTPCode).filter(
-            OTPCode.user_id == user_id
-        ).order_by(desc(OTPCode.id)).first()
+    def invalidate_unused_otp(self, otpType: str, userId: int):
+        last_otp_code = self.db.query(OTPCode).filter(OTPCode.user_id == userId).order_by(desc(OTPCode.id)).first()
 
         query = self.db.query(OTPCode).filter(
-            OTPCode.user_id == user_id,
+            OTPCode.user_id == userId,
             OTPCode.is_used == False,
-            OTPCode.otp_type == otp_type,
-            OTPCode.created_at < datetime.now()
-        )
+            OTPCode.otp_type == otpType,
+            OTPCode.created_at < datetime.now())
 
         if last_otp_code:
             query = query.filter(OTPCode.id != last_otp_code.id)
