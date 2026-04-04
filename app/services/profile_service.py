@@ -1,12 +1,7 @@
-
-
-
 import datetime
-
 from fastapi import Depends, HTTPException
 from sqlalchemy import asc, case, desc
 from sqlalchemy.orm import Session
-
 from app.database import get_db
 from app.models.achievements import Achievement
 from app.models.certifications import Certification
@@ -22,13 +17,16 @@ from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
 from app.schemas.projects import ProjectCreate, ProjectUpdate
 from app.schemas.skills import SkillCreate
 from app.services.user_service import UserService, get_user_service
+from app.services.validation_service import ValidationService, get_validation_service
 
 
 class ProfileService:
     def __init__(self, db,
-                 user_service: UserService):
+                 user_service: UserService,
+                 validation_service: ValidationService):
         self.db = db
         self.user_service = user_service
+        self.validation_service = validation_service
 
     def view_resume(self, token):
         user = self.user_service.get_user_from_token(token)
@@ -133,16 +131,11 @@ class ProfileService:
     
     def add_summary(self, summary: str, token):
         user = self.user_service.get_user_from_token(token)
-        if not summary:
-            raise HTTPException(status_code=404, detail="User Summary not found")
-        
-        if len(summary) > 150:
-            raise HTTPException(status_code=401, detail="Summary limit exceeded")
+        self.validation_service.validate_summary(summary=summary)
         
         add_summary = Summary(
                             user_id = user.id,
-                            summary = summary
-                            )
+                            summary = summary)
         
         self.db.add(add_summary)
         self.db.commit()
@@ -150,10 +143,11 @@ class ProfileService:
             "message": "Summary added successfully"
         }
 
-    def update_summary(self, summary_id: int, summary, token):
+    def update_summary(self, summaryId: int, summary, token):
         user = self.user_service.get_user_from_token(token)
+        self.validation_service.validate_summary(summary=summary)
                 
-        existing_summary = self.db.query(Summary).filter(Summary.id == summary_id).first()
+        existing_summary = self.db.query(Summary).filter(Summary.id == summaryId).first()
         if not existing_summary:
             raise HTTPException(status_code=404, detail="User Summary not found")
         
@@ -170,16 +164,7 @@ class ProfileService:
     def add_experience(self, experience_create: ExperienceCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not experience_create.user_id:
-            raise HTTPException(status_code=404, detail="Please enter the user id")
-        if not experience_create.job_role:
-            raise HTTPException(status_code=404, detail="Please enter the job role")
-        if not experience_create.company:
-            raise HTTPException(status_code=404, detail="Please enter the company")
-        if not experience_create.from_date:
-            raise HTTPException(status_code=404, detail="Please enter from date")
-        if not experience_create.location:
-            raise HTTPException(status_code=404, detail="Please enter the location")
+        self.validation_service.validate_experience(company=experience_create: Experience)
     
         add_experience = Experience(
             user_id = experience_create.user_id,
@@ -527,6 +512,7 @@ class ProfileService:
 
 
 def get_profile_service(db : Session = Depends(get_db),
-                        user_service: UserService = Depends(get_user_service)) -> ProfileService:
-    return ProfileService(db, user_service)
+                        user_service: UserService = Depends(get_user_service),
+                        validation_service: ValidationService  =Depends(get_validation_service)) -> ProfileService:
+    return ProfileService(db, user_service, validation_service)
 
