@@ -112,10 +112,10 @@ class ProfileService:
         for profile in profiles:
             profile_list.append({
                 "mobile": profile.mobile,
-                "githubUrl": profile.github_url,
-                "linkedinUrl": profile.linkedin_url,
-                "twitterUrl": profile.twitter_url,
-                "behanceUrl": profile.behance_url
+                "githubURL": profile.github_url,
+                "linkedinURL": profile.linkedin_url,
+                "twitterURL": profile.twitter_url,
+                "behanceURL": profile.behance_url
             })
 
         return{
@@ -140,7 +140,7 @@ class ProfileService:
         self.db.add(add_summary)
         self.db.commit()
         return{
-            "message": "Summary added successfully"
+            "message": "Bio added successfully"
         }
 
     def update_summary(self, summaryId: int, summary, token):
@@ -259,45 +259,41 @@ class ProfileService:
             "message": "Project added successfully"
         }
     
-    def update_project(self, project_update: ProjectUpdate, token):
+    def update_project(self, project: ProjectUpdate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not project_update.id:
+        if not project.id:
             raise HTTPException(status_code=404, detail="Please enter the project id")
         
-        project = self.db.query(Project).filter(Project.id == project_update.id).first()
-        if not project:
+        project_record = self.db.query(Project).filter(Project.id == project.id).first()
+        if not project_record:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        check = self.db.query(Project).filter(Project.id == project_update.id, Project.user_id == project_update.user_id).first()
-        if not check:
-            raise HTTPException(status_code=404, detail="No record found")
+        self.validation_service.validate_project(userId = project.userId,
+                                                projectName= project.name, 
+                                                projectUrl= project.projectUrl,
+                                                description = project.description, 
+                                                fromDate = project.fromDate,
+                                                toDate = project.toDate)
+                    
+        project_record.project_name = project.projectName
+        project_record.project_url = project.projectURL if project.projectURL else None
+        project_record.description = project.description
+        project_record.from_date = project.fromDate
+        project_record.to_date = project.toDate if project.toDate else None
         
-        if not project_update.project_name:
-            raise HTTPException(status_code=404, detail="Please enter the job role")
-        if not project_update.description:
-            raise HTTPException(status_code=404, detail="Please enter the company")
-        if not project_update.from_date:
-            raise HTTPException(status_code=404, detail="Please enter from date")
-                
-        project.project_name = project_update.project_name
-        project.project_url = project_update.project_url if project_update.project_url else None
-        project.description = project_update.description
-        project.from_date = project_update.from_date
-        project.to_date = project_update.to_date if project_update.to_date else None
-        
-        project.updated_by = user.id
-        project.updated_at = datetime.now()
+        project_record.updated_by = user.id
+        project_record.updated_at = datetime.now()
 
         self.db.commit()
         return{
             "message": "Project updated successfully"
         }
     
-    def delete_project(self, project_id: int, token):
+    def delete_project(self, projectId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        project = self.db.query(Project).filter(Project.id == project_id).first()
+        project = self.db.query(Project).filter(Project.id == projectId).first()
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
 
