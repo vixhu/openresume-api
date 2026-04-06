@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Date, DateTime, Boolean
 from sqlalchemy.sql import func
-from database import Base
+from app.database import Base
 
 class Achievement(Base):
     __tablename__ = "achievements"
