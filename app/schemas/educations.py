@@ -4,9 +4,9 @@ from typing import Optional
 
 class EducationCreate(BaseModel):
     userId: int
-    degreeName: str
-    stream: str
-    university: str
+    degreeLevel: int
+    stream: int
+    university: int
     fromDate: date
     toDate: Optional[date] = None
     cgpa: Optional[float] = None
@@ -14,9 +14,9 @@ class EducationCreate(BaseModel):
 class EducationUpdate(BaseModel):
     id: int
     userId: int
-    degreeName: str
-    stream: str
-    university: str
+    degreeLevel: int
+    stream: int
+    university: int
     fromDate: date
     toDate: Optional[date] = None
     cgpa: Optional[float] = None
