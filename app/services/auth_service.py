@@ -5,7 +5,10 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.config import Settings
 from app.database import get_db
+from app.models.educations import Education
+from app.models.experiences import Experience
 from app.models.password_reset_tokens import PasswordResetToken
+from app.models.summaries import Summary
 from app.schemas.otp_codes import OTPCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate
 from app.schemas.users import UserCreate
@@ -89,6 +92,27 @@ class AuthService:
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
 
+        summary = Summary(
+            user_id = new_user.id,
+            summary = user_create.resume.summary
+        )
+
+        education = Education(
+            user_id=new_user.id,
+            degree_name=user_create.resume.educations.get("degreeName"),
+            stream=user_create.resume.educations.get("stream"),
+            university=user_create.resume.educations.get("university"),
+            from_date=user_create.resume.educations.get("fromDate"),
+            to_date=user_create.resume.educations.get("toDate"),
+            cgpa=user_create.resume.educations.get("cgpa"),
+            is_active= 1,
+            created_at=datetime.utcnow(),
+            created_by=new_user.id
+        )
+
+        experience = Experience(
+            
+        )
 
 
 
