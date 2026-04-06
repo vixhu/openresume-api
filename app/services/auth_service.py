@@ -10,6 +10,7 @@ from app.models.certifications import Certification
 from app.models.educations import Education
 from app.models.experiences import Experience
 from app.models.password_reset_tokens import PasswordResetToken
+from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
@@ -46,49 +47,6 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Please try another username")
         self.user_service.check_if_username_exists(user_create.username)
 
-        if not self.validation_serivce.check_firstname_validity(user_create.firstname):
-            raise HTTPException(status_code=400, detail="Please try another firstname")
-        
-        if not self.validation_serivce.check_lastname_validity(user_create.lastname):
-            raise HTTPException(status_code=400, detail="Please try another lastname")
-        
-        self.validation_serivce.validate_summary(summary=user_create.resume.summary)
-        
-        self.validation_serivce.validate_education(degreeName=user_create.resume.degreeName,
-                                                   stream=user_create.resume.stream,
-                                                   university=user_create.resume.university,
-                                                   fromDate=user_create.resume.educationFromDate,
-                                                   toDate=user_create.resume.educationToDate,
-                                                   cgpa=user_create.resume.cgpa)
-        
-        self.validation_serivce.validate_experience(company=user_create.resume.company,
-                                                    jobRole=user_create.resume.jobRole,
-                                                    description=user_create.resume.experienceDescription,
-                                                    fromDate=user_create.resume.experienceFromDate,
-                                                    toDate=user_create.resume.experienceToDate,
-                                                    location=user_create.resume.location)
-
-        self.validation_serivce.validate_project(projectName=user_create.resume.projectName,
-                                                 projectURL=user_create.resume.projectURL,
-                                                 description=user_create.resume.projectDescription,
-                                                 fromDate=user_create.resume.projectFromDate,
-                                                 toDate=user_create.resume.projectToDate)
-        
-        self.validation_serivce.validate_skill(skillName=user_create.resume.skill)
-
-        self.validation_serivce.validate_achievement(achivementName=user_create.resume.achievementName,
-                                                     achivementDate=user_create.resume.achievementDate)
-
-        self.validation_serivce.validate_certification(courseName=user_create.resume.courseName,
-                                                       issuedBy=user_create.resume.issuedBy,
-                                                       certificateURL=user_create.resume.certificateURL)
-        
-        self.validation_serivce.validate_profile(mobile=user_create.resume.mobile,
-                                                 githubURL=user_create.resume.githubURL,
-                                                 linkedinURL=user_create.resume.linkedinURL,
-                                                 twitterURL=user_create.resume.twitterURL,
-                                                 behanceURL=user_create.resume.behanceURL)
-
         self.validation_serivce.check_email_validity(user_create.email)
         self.user_service.check_if_email_exists(user_create.email)
         self.validation_serivce.check_password_validity(user_create.password)
@@ -96,16 +54,68 @@ class AuthService:
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
 
+        if not self.validation_serivce.check_firstname_validity(user_create.resume.firstname):
+            raise HTTPException(status_code=400, detail="Please try another firstname")
+        
+        if not self.validation_serivce.check_lastname_validity(user_create.resume.lastname):
+            raise HTTPException(status_code=400, detail="Please try another lastname")
+        
+        self.validation_serivce.validate_summary(summary=user_create.resume.summary)
+        
+        for edu in user_create.resume.educations:
+            self.validation_serivce.validate_education(userId=new_user.id,
+                                                       degreeLevel=edu.degreeLevel,
+                                                       stream=edu.stream,
+                                                       university=edu.university,
+                                                       fromDate=edu.fromDate,
+                                                       toDate=edu.toDate,
+                                                       cgpa=edu.cgpa)
+        
+        for exp in user_create.resume.experiences:
+            self.validation_serivce.validate_experience(userId = new_user.id, 
+                                                        company=exp.company,
+                                                        jobRole=exp.jobRole,
+                                                        description=exp.description,
+                                                        fromDate=exp.fromDate,
+                                                        toDate=exp.toDate,
+                                                        location=exp.location)
+
+        self.validation_serivce.validate_project(userId = new_user.id, 
+                                                 projectName=user_create.resume.projectName,
+                                                 projectURL=user_create.resume.projectURL,
+                                                 description=user_create.resume.projectDescription,
+                                                 fromDate=user_create.resume.projectFromDate,
+                                                 toDate=user_create.resume.projectToDate)
+        
+        self.validation_serivce.validate_skill(userId = new_user.id, skillName=user_create.resume.skill)
+
+        self.validation_serivce.validate_achievement(userId = new_user.id, 
+                                                     achivementName=user_create.resume.achievementName,
+                                                     achivementDate=user_create.resume.achievementDate)
+
+        self.validation_serivce.validate_certification(userId = new_user.id, 
+                                                       courseName=user_create.resume.courseName,
+                                                       issuedBy=user_create.resume.issuedBy,
+                                                       certificateURL=user_create.resume.certificateURL)
+        
+        self.validation_serivce.validate_profile(userId = new_user.id, 
+                                                 mobile=user_create.resume.mobile,
+                                                 githubURL=user_create.resume.githubURL,
+                                                 linkedinURL=user_create.resume.linkedinURL,
+                                                 twitterURL=user_create.resume.twitterURL,
+                                                 behanceURL=user_create.resume.behanceURL)
+
+
         summary = Summary(
             user_id = new_user.id,
             summary = user_create.resume.summary
-        )
+            )
 
         educations = []
         for edu in user_create.resume.educations:
             education = Education(
                 user_id=new_user.id,
-                degree_name=edu.get("degreeName"),
+                degree_name=edu.get("degreeLevel"),
                 stream=edu.get("stream"),
                 university=edu.get("university"),
                 from_date=edu.get("fromDate"),
@@ -164,7 +174,7 @@ class AuthService:
                 user_id=new_user.id,
                 achievement_name=ach.get("achievementName"),
                 date=ach.get("date"),
-                is_active=ach.get("is_active", True),
+                is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
@@ -174,18 +184,41 @@ class AuthService:
         for cert in user_create.resume.certifications:
             certification = Certification(
                 user_id=new_user.id,
-                course_name=cert.get("course_name"),
-                issued_by=cert.get("issued_by"),
-                certificate_url=cert.get("certificate_url"),
-                is_active=cert.get("is_active", True),
+                course_name=cert.get("courseName"),
+                issued_by=cert.get("issuedBy"),
+                certificate_url=cert.get("certificateURL"),
+                is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             certifications.append(certification)
 
-        profiles = []
+        profile = Profile(
+            user_id=new_user.id,
+            mobile=profile.get("mobile"),
+            github_url=profile.get("githubURL"),
+            linkedin_url=profile.get("linkedinURL"),
+            twitter_url=profile.get("twitterURL"),
+            behance_url=profile.get("behanceURL"),
+            created_at=datetime.utcnow(),
+            created_by=new_user.id
+            )
 
+        try:
+            self.db.add(summary)
+            self.db.add_all(educations)
+            self.db.add_all(experiences)
+            self.db.add_all(projects)
+            self.db.add_all(skills)
+            self.db.add_all(achievements)
+            self.db.add_all(certifications)
+            self.db.add(profile)
 
+            self.db.commit()
+
+        except Exception as e:
+            self.db.rollback()
+            raise HTTPException(status_code=500, detail=str(e))
 
         await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user)
         role_name = self.user_service.get_user_role(new_user)
