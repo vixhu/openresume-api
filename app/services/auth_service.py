@@ -187,9 +187,9 @@ class AuthService:
         for cert in user_create.resume.certifications:
             certification = Certification(
                 user_id=new_user.id,
-                course_name=cert.get("courseName"),
-                issued_by=cert.get("issuedBy"),
-                certificate_url=cert.get("certificateURL"),
+                course_name=cert.courseName,
+                issued_by=cert.issuedBy,
+                certificate_url=cert.certificateURL,
                 is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
@@ -198,11 +198,11 @@ class AuthService:
 
         profile = Profile(
             user_id=new_user.id,
-            mobile=profile.get("mobile"),
-            github_url=profile.get("githubURL"),
-            linkedin_url=profile.get("linkedinURL"),
-            twitter_url=profile.get("twitterURL"),
-            behance_url=profile.get("behanceURL"),
+            mobile=profile.mobile,
+            github_url=profile.githubURL,
+            linkedin_url=profile.linkedinURL,
+            twitter_url=profile.twitterURL,
+            behance_url=profile.behanceURL,
             created_at=datetime.utcnow(),
             created_by=new_user.id
             )
