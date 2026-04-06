@@ -111,21 +111,22 @@ class AuthService:
 
         summary = Summary(
             user_id = new_user.id,
-            summary = user_create.resume.summary
+            summary = user_create.resume.summary,
+            created_by = new_user.id
             )
 
         educations = []
         for edu in user_create.resume.educations:
             education = Education(
                 user_id=new_user.id,
-                degree_name=edu.degreeLevel,
+                degree_level=edu.degreeLevel,
                 stream=edu.stream,
                 university=edu.university,
                 from_date=edu.fromDate,
                 to_date=edu.toDate,
                 cgpa=edu.cgpa,
                 is_active=1,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.utcnow(),
                 created_by=new_user.id
             )
             educations.append(education)
@@ -141,7 +142,7 @@ class AuthService:
                 to_date=exp.toDate,
                 location=exp.location,
                 is_active=1,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.utcnow(),
                 created_by=new_user.id
             )
             experiences.append(experience)
@@ -156,7 +157,7 @@ class AuthService:
                 from_date=proj.fromDate,
                 to_date=proj.toDate,
                 is_active=1,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.utcnow(),
                 created_by=new_user.id
             )
             projects.append(project)
@@ -166,7 +167,7 @@ class AuthService:
             skill = Skill(
                 user_id = new_user.id,
                 skill_name = skill.skillName,
-                created_at = datetime.utcnow(),
+                created_at = datetime.datetime.utcnow(),
                 created_by = new_user.id
             )
             skills.append(skill)
@@ -178,7 +179,7 @@ class AuthService:
                 achievement_name=ach.achievementName,
                 date=ach.date,
                 is_active=1,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.utcnow(),
                 created_by=new_user.id
             )
             achievements.append(achievement)
@@ -191,19 +192,19 @@ class AuthService:
                 issued_by=cert.issuedBy,
                 certificate_url=cert.certificateURL,
                 is_active=1,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.utcnow(),
                 created_by=new_user.id
             )
             certifications.append(certification)
 
         profile = Profile(
             user_id=new_user.id,
-            mobile=profile.mobile,
-            github_url=profile.githubURL,
-            linkedin_url=profile.linkedinURL,
-            twitter_url=profile.twitterURL,
-            behance_url=profile.behanceURL,
-            created_at=datetime.utcnow(),
+            mobile=user_create.resume.profiles.mobile,
+            github_url=user_create.resume.profiles.githubURL,
+            linkedin_url=user_create.resume.profiles.linkedinURL,
+            twitter_url=user_create.resume.profiles.twitterURL,
+            behance_url=user_create.resume.profiles.behanceURL,
+            created_at=datetime.datetime.utcnow(),
             created_by=new_user.id
             )
 
