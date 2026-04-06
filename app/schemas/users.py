@@ -6,6 +6,7 @@ from app.schemas.educations import EducationCreate
 from app.schemas.experiences import ExperienceCreate
 from app.schemas.profiles import ProfileCreate
 from app.schemas.projects import ProjectCreate
+from app.schemas.skills import SkillCreate
 
 class ResumeData(BaseModel):
     firstname: str
@@ -15,7 +16,7 @@ class ResumeData(BaseModel):
     educations: List[EducationCreate]
     experiences: List[ExperienceCreate]
     projects: List[ProjectCreate]
-    skills: List[str] 
+    skills: List[SkillCreate] 
     achievements: List[AchievementCreate] 
     certifications: List[CertificationCreate] 
     profiles: Optional[ProfileCreate] = None 
