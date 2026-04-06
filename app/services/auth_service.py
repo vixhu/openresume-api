@@ -5,9 +5,13 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.config import Settings
 from app.database import get_db
+from app.models.achievements import Achievement
+from app.models.certifications import Certification
 from app.models.educations import Education
 from app.models.experiences import Experience
 from app.models.password_reset_tokens import PasswordResetToken
+from app.models.projects import Project
+from app.models.skills import Skill
 from app.models.summaries import Summary
 from app.schemas.otp_codes import OTPCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate
@@ -97,23 +101,89 @@ class AuthService:
             summary = user_create.resume.summary
         )
 
-        education = Education(
-            user_id=new_user.id,
-            degree_name=user_create.resume.educations.get("degreeName"),
-            stream=user_create.resume.educations.get("stream"),
-            university=user_create.resume.educations.get("university"),
-            from_date=user_create.resume.educations.get("fromDate"),
-            to_date=user_create.resume.educations.get("toDate"),
-            cgpa=user_create.resume.educations.get("cgpa"),
-            is_active= 1,
-            created_at=datetime.utcnow(),
-            created_by=new_user.id
-        )
+        educations = []
+        for edu in user_create.resume.educations:
+            education = Education(
+                user_id=new_user.id,
+                degree_name=edu.get("degreeName"),
+                stream=edu.get("stream"),
+                university=edu.get("university"),
+                from_date=edu.get("fromDate"),
+                to_date=edu.get("toDate"),
+                cgpa=edu.get("cgpa"),
+                is_active=1,
+                created_at=datetime.utcnow(),
+                created_by=new_user.id
+            )
+            educations.append(education)
 
-        experience = Experience(
-            
-        )
+        experiences = []
+        for exp in user_create.resume.experiences:
+            experience = Experience(
+                user_id=new_user.id,
+                job_role=exp.get("jobRole"),
+                company=exp.get("company"),
+                description=exp.get("description"),
+                from_date=exp.get("fromDate"),
+                to_date=exp.get("toDate"),
+                location=exp.get("location"),
+                is_active=1,
+                created_at=datetime.utcnow(),
+                created_by=new_user.id
+            )
+            experiences.append(experience)
 
+        projects = []
+        for proj in user_create.resume.projects:
+            project = Project(
+                user_id=new_user.id,
+                project_name=proj.get("projectName"),
+                project_url=proj.get("projectURL"),
+                description=proj.get("description"),
+                from_date=proj.get("fromDate"),
+                to_date=proj.get("toDate"),
+                is_active=1,
+                created_at=datetime.utcnow(),
+                created_by=new_user.id
+            )
+            projects.append(project)
+
+        skills = []
+        for skill in user_create.resume.skills:
+            skill = Skill(
+                user_id = new_user.id,
+                skill_name = skill.get("skillName"),
+                created_at = datetime.utcnow(),
+                created_by = new_user.id
+            )
+            skills.append(skill)
+        
+        achievements = []
+        for ach in user_create.resume.achievements:
+            achievement = Achievement(
+                user_id=new_user.id,
+                achievement_name=ach.get("achievementName"),
+                date=ach.get("date"),
+                is_active=ach.get("is_active", True),
+                created_at=datetime.utcnow(),
+                created_by=new_user.id
+            )
+            achievements.append(achievement)
+
+        certifications = []
+        for cert in user_create.resume.certifications:
+            certification = Certification(
+                user_id=new_user.id,
+                course_name=cert.get("course_name"),
+                issued_by=cert.get("issued_by"),
+                certificate_url=cert.get("certificate_url"),
+                is_active=cert.get("is_active", True),
+                created_at=datetime.utcnow(),
+                created_by=new_user.id
+            )
+            certifications.append(certification)
+
+        profiles = []
 
 
 
