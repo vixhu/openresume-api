@@ -37,8 +37,8 @@ class UserService:
     def create_user(self, user_create: UserCreate):
         new_user = User(
             username = user_create.username,
-            firstname = user_create.firstname,
-            lastname = user_create.lastname,
+            firstname = user_create.resume.firstname,
+            lastname = user_create.resume.lastname,
             email = user_create.email,
             password = user_create.password
             
