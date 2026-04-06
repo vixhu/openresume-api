@@ -25,7 +25,7 @@ def verify_otp_email(otp_verification: OTPCreate, auth_service: AuthService = De
 
 @router.post("/login")
 def login(user_login: UserLogin, auth_service: AuthService = Depends(get_auth_service)):
-    return auth_service.login(user_login)
+    return auth_service.login(user_login.email, user_login.password)
 
 @router.post("/refresh")
 def get_refresh_token(refresh_token: str = Cookie(None), auth_service: AuthService = Depends(get_auth_service)):
