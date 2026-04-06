@@ -230,9 +230,9 @@ class ValidationService:
         if not date:
             raise HTTPException(status_code=404, detail="Please enter a date")
         
-        if self.db.query(Achievement).filter(user_id = userId,
-                                             achivement_name = achivementName, 
-                                             date = date):
+        if self.db.query(Achievement).filter(Achievement.user_id == userId,
+                                             Achievement.achivement_name == achivementName, 
+                                             Achievement.date == date).first():
             raise HTTPException(status_code=400, detail="Achievement already exists")
         
     def validate_certification(self, userId, courseName, issuedBy, certificateURL):
@@ -244,10 +244,10 @@ class ValidationService:
         if not certificateURL:
             raise HTTPException(status_code=404, detail="Please enter a Certificate URL")
         
-        if self.db.query(Certification).filter(user_id = userId,
-                                             course_name = courseName,
-                                             issued_by = issuedBy, 
-                                             certificate_url = certificateURL):
+        if self.db.query(Certification).filter(Certification.user_id == userId,
+                                             Certification.course_name == courseName,
+                                             Certification.issued_by == issuedBy, 
+                                             Certification.certificate_url == certificateURL).first():
             raise HTTPException(status_code=400, detail="Certification already exists")
         
     def validate_profile(self, mobile, githubURL, linkedinURL, twitterURL, behanceURL):
