@@ -80,22 +80,22 @@ class ValidationService:
                 "errors": "Password must not contain spaces"
             }
     
-        if len(password) < policy.min_length:
-            errors.append(f"Password must be at least {policy.min_length} characters long")
+        if len(password) < policy.minLength:
+            errors.append(f"Password must be at least {policy.minLength} characters long")
 
-        if len(password) > policy.max_length:
-            errors.append(f"Password must be less than {policy.max_length} characters")
+        if len(password) > policy.maxLength:
+            errors.append(f"Password must be less than {policy.maxLength} characters")
 
-        if policy.require_uppercase and not re.search(r'^[A-Z]', password):
+        if policy.requireUppercase and not re.search(r'^[A-Z]', password):
             errors.append("Password must contain atleast one uppercase letter")
 
-        if policy.require_lowercase and not re.search(r'^[a-z]', password):
+        if policy.requireLowercase and not re.search(r'^[a-z]', password):
             errors.append("Password must contain atleast one lowercase letter")
 
-        if policy.require_number and not re.search(r'^[0-9]', password):
+        if policy.requireNumber and not re.search(r'^[0-9]', password):
             errors.append("Password requires atleast one number")
 
-        if policy.require_special_char and not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+        if policy.requireSpecialChar and not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
             errors.append("Password must contain at least one special character")
 
         return {
@@ -108,46 +108,46 @@ class ValidationService:
         if username:
             raise HTTPException(status_code=400, detail="Username already exists")
         
-    def validate_summary(self,userId, summary, token):
-        self.validate_user_id(userId=userId)
+    def validate_summary(self, summary):
         
         if not summary:
             raise HTTPException(status_code=404, detail="Please enter the summary")
         if len(summary) > summaryLimit:
             raise HTTPException(status_code=400, detail="Character Limit Exceeded")
         
-    def validate_education(self, userId, degreeName, stream, university, fromDate, toDate, cgpa):
+    def validate_education(self, userId, degreeLevel, stream, university, fromDate, toDate, cgpa):
+        print(degreeLevel)
         
-        if not degreeName:
+        if not degreeLevel:
             raise HTTPException(status_code=404, detail="Please select a degree")
-        if degreeName not in self.db.query(DegreeLevel).filter(id == degreeName).first():
+        if not self.db.query(DegreeLevel).filter(DegreeLevel.id == degreeLevel).all():
             raise HTTPException(status_code=404, detail="Please enter a valid degree")
         
         if not stream:
             raise HTTPException(status_code=404, detail="Please select a stream")
-        if stream not in self.db.query(Stream).filter(id == stream).first():
+        if not self.db.query(Stream).filter(Stream.id == stream).first():
             raise HTTPException(status_code=404, detail="Please enter a valid stream")
         
-        if degreeName and stream not in self.db.query(Stream).filter(Stream.degree_level_id == degreeName,Stream.id == stream).first():
+        if degreeLevel and not self.db.query(Stream).filter(Stream.degree_level_id == degreeLevel,Stream.id == stream).first():
             raise HTTPException(status_code=404, detail="Please enter a valid degree & stream")
             
         if not university:
             raise HTTPException(status_code=404, detail="Please select a university")
-        if university not in self.db.query(University).filter(id == university).first():
+        if not self.db.query(University).filter(University.id == university).first():
             raise HTTPException(status_code=404, detail="Please enter a valid university")
         
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
         if self.db.query(Education).filter(
-            user_id = userId,
-            degreeName = degreeName,
-            stream = stream,
-            university = university,
-            from_date = fromDate,
-            to_date = toDate,
-            cgpa = cgpa
-        ):
+            Education.user_id == userId,
+            Education.degree_level == degreeLevel,
+            Education.stream == stream,
+            Education.university == university,
+            Education.from_date == fromDate,
+            Education.to_date == toDate,
+            Education.cgpa == cgpa
+        ).first():
             raise HTTPException(status_code=400, detail="Education already exists")
             
         
@@ -172,14 +172,14 @@ class ValidationService:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
         if self.db.query(Experience).filter(
-            user_id = userId,
-            company = company,
-            job_role = jobRole,
-            description = description,
-            from_date = fromDate,
-            to_date = toDate,
-            location = location
-        ):
+            Experience.user_id == userId,
+            Experience.company == company,
+            Experience.job_role == jobRole,
+            Experience.description == description,
+            Experience.from_date == fromDate,
+            Experience.to_date == toDate,
+            Experience.location == location
+        ).first():
             raise HTTPException(status_code=400, detail="Experience already exists")
         
     def validate_project(self, userId, projectName, projectUrl, description, fromDate, toDate):
@@ -201,13 +201,13 @@ class ValidationService:
             raise HTTPException(status_code=404, detail="Please enter the from date")
         
         if self.db.query(Project).filter(
-            user_id = userId,
-            project_name = projectName,
-            project_url = projectUrl,
-            description = description,
-            from_date = fromDate,
-            to_date = toDate,
-        ):
+            Project.user_id == userId,
+            Project.project_name == projectName,
+            Project.project_url == projectUrl,
+            Project.description == description,
+            Project.from_date == fromDate,
+            Project.to_date == toDate,
+        ).first():
             raise HTTPException(status_code=400, detail="Project already exists")
         
     def validate_skill(self, userId, skillName):
