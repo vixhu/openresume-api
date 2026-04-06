@@ -134,12 +134,12 @@ class AuthService:
         for exp in user_create.resume.experiences:
             experience = Experience(
                 user_id=new_user.id,
-                job_role=exp.get("jobRole"),
-                company=exp.get("company"),
-                description=exp.get("description"),
-                from_date=exp.get("fromDate"),
-                to_date=exp.get("toDate"),
-                location=exp.get("location"),
+                job_role=exp.jobRole,
+                company=exp.company,
+                description=exp.description,
+                from_date=exp.fromDate,
+                to_date=exp.toDate,
+                location=exp.location,
                 is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
