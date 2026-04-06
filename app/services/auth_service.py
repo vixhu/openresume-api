@@ -80,30 +80,33 @@ class AuthService:
                                                         toDate=exp.toDate,
                                                         location=exp.location)
 
-        self.validation_serivce.validate_project(userId = new_user.id, 
-                                                 projectName=user_create.resume.projectName,
-                                                 projectURL=user_create.resume.projectURL,
-                                                 description=user_create.resume.projectDescription,
-                                                 fromDate=user_create.resume.projectFromDate,
-                                                 toDate=user_create.resume.projectToDate)
-        
-        self.validation_serivce.validate_skill(userId = new_user.id, skillName=user_create.resume.skill)
+        for proj in user_create.resume.projects:
+            self.validation_serivce.validate_project(userId = new_user.id, 
+                                                     projectName=proj.projectName,
+                                                     projectURL=proj.projectURL,
+                                                     description=proj.description,
+                                                     fromDate=proj.fromDate,
+                                                     toDate=proj.toDate)
+            
+        for skill in user_create.resume.skills:
+            self.validation_serivce.validate_skill(userId = new_user.id, skillName=skill.skillName)
 
-        self.validation_serivce.validate_achievement(userId = new_user.id, 
-                                                     achivementName=user_create.resume.achievementName,
-                                                     achivementDate=user_create.resume.achievementDate)
+        for achievement in user_create.resume.achievements:
+            self.validation_serivce.validate_achievement(userId = new_user.id, 
+                                                         achievementName=achievement.achievementName,
+                                                         date=achievement.date)
 
-        self.validation_serivce.validate_certification(userId = new_user.id, 
-                                                       courseName=user_create.resume.courseName,
-                                                       issuedBy=user_create.resume.issuedBy,
-                                                       certificateURL=user_create.resume.certificateURL)
+        for certificate in user_create.resume.certifications:
+            self.validation_serivce.validate_certification(userId = new_user.id, 
+                                                           courseName=certificate.courseName,
+                                                           issuedBy=certificate.issuedBy,
+                                                           certificateURL=certificate.certificateURL)
         
-        self.validation_serivce.validate_profile(userId = new_user.id, 
-                                                 mobile=user_create.resume.mobile,
-                                                 githubURL=user_create.resume.githubURL,
-                                                 linkedinURL=user_create.resume.linkedinURL,
-                                                 twitterURL=user_create.resume.twitterURL,
-                                                 behanceURL=user_create.resume.behanceURL)
+        self.validation_serivce.validate_profile(mobile=user_create.resume.profiles.mobile,
+                                                 githubURL=user_create.resume.profiles.githubURL,
+                                                 linkedinURL=user_create.resume.profiles.linkedinURL,
+                                                 twitterURL=user_create.resume.profiles.twitterURL,
+                                                 behanceURL=user_create.resume.profiles.behanceURL)
 
 
         summary = Summary(
@@ -115,12 +118,12 @@ class AuthService:
         for edu in user_create.resume.educations:
             education = Education(
                 user_id=new_user.id,
-                degree_name=edu.get("degreeLevel"),
-                stream=edu.get("stream"),
-                university=edu.get("university"),
-                from_date=edu.get("fromDate"),
-                to_date=edu.get("toDate"),
-                cgpa=edu.get("cgpa"),
+                degree_name=edu.degreeLevel,
+                stream=edu.stream,
+                university=edu.university,
+                from_date=edu.fromDate,
+                to_date=edu.toDate,
+                cgpa=edu.cgpa,
                 is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
