@@ -165,7 +165,7 @@ class AuthService:
         for skill in user_create.resume.skills:
             skill = Skill(
                 user_id = new_user.id,
-                skill_name = skill.get("skillName"),
+                skill_name = skill.skillName,
                 created_at = datetime.utcnow(),
                 created_by = new_user.id
             )
@@ -175,8 +175,8 @@ class AuthService:
         for ach in user_create.resume.achievements:
             achievement = Achievement(
                 user_id=new_user.id,
-                achievement_name=ach.get("achievementName"),
-                date=ach.get("date"),
+                achievement_name=ach.achievementName,
+                date=ach.date,
                 is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
