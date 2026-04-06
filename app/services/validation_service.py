@@ -182,14 +182,14 @@ class ValidationService:
         ).first():
             raise HTTPException(status_code=400, detail="Experience already exists")
         
-    def validate_project(self, userId, projectName, projectUrl, description, fromDate, toDate):
+    def validate_project(self, userId, projectName, projectURL, description, fromDate, toDate):
 
         if not projectName:
             raise HTTPException(status_code=404, detail="Please enter a Project")
         if len(projectName) > projectNameLimit:
             raise HTTPException(status_code=400, detail="Project character limit exceeded")
         
-        if len(projectUrl) > projectURLLimit:
+        if len(projectURL) > projectURLLimit:
             raise HTTPException(status_code=400, detail="Project URL character limit exceeded")
         
         if not description:
@@ -203,7 +203,7 @@ class ValidationService:
         if self.db.query(Project).filter(
             Project.user_id == userId,
             Project.project_name == projectName,
-            Project.project_url == projectUrl,
+            Project.project_url == projectURL,
             Project.description == description,
             Project.from_date == fromDate,
             Project.to_date == toDate,
@@ -214,24 +214,25 @@ class ValidationService:
 
         if not skillName:
             raise HTTPException(status_code=404, detail="Please enter a Skill")
-        if skillName in self.db.query(Skill).filter(Skill.user_id == userId, Skill.skill_name == skillName).first():
+        if self.db.query(Skill).filter(Skill.user_id == userId, Skill.skill_name == skillName).first():
             raise HTTPException(status_code=400, detail="Skill already exists")
         
         if len(skillName) > skillNameLimit:
             raise HTTPException(status_code=400, detail="Skill name character limit exceeded")
         
-        if self.db.query(Skill).filter(user_id = userId, skill_name = skillName):
+        if self.db.query(Skill).filter(Skill.user_id == userId, 
+                                       Skill.skill_name == skillName).first():
             raise HTTPException(status_code=400, detail="Skill already exists")
         
-    def validate_achievement(self, userId, achivementName, date):
+    def validate_achievement(self, userId, achievementName, date):
 
-        if not achivementName:
-            raise HTTPException(status_code=404, detail="Please enter the Achivement Name")
+        if not achievementName:
+            raise HTTPException(status_code=404, detail="Please enter the Achievement Name")
         if not date:
             raise HTTPException(status_code=404, detail="Please enter a date")
         
         if self.db.query(Achievement).filter(Achievement.user_id == userId,
-                                             Achievement.achivement_name == achivementName, 
+                                             Achievement.achievement_name == achievementName, 
                                              Achievement.date == date).first():
             raise HTTPException(status_code=400, detail="Achievement already exists")
         
@@ -245,9 +246,9 @@ class ValidationService:
             raise HTTPException(status_code=404, detail="Please enter a Certificate URL")
         
         if self.db.query(Certification).filter(Certification.user_id == userId,
-                                             Certification.course_name == courseName,
-                                             Certification.issued_by == issuedBy, 
-                                             Certification.certificate_url == certificateURL).first():
+                                               Certification.course_name == courseName,
+                                               Certification.issued_by == issuedBy, 
+                                               Certification.certificate_url == certificateURL).first():
             raise HTTPException(status_code=400, detail="Certification already exists")
         
     def validate_profile(self, mobile, githubURL, linkedinURL, twitterURL, behanceURL):
