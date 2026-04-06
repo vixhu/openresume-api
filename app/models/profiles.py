@@ -9,7 +9,7 @@ class Profile(Base):
 
     user_id = Column(Integer, nullable=False, unique=True)
 
-    mobile = Column(Integer, unique=True, nullable=True)
+    mobile = Column(String(15), unique=True, nullable=True)
 
     github_url = Column(String(100), nullable=True)
     linkedin_url = Column(String(100), nullable=True)
