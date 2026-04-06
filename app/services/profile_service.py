@@ -64,7 +64,7 @@ class ProfileService:
         education_list=[]
         for education in educations:
             education_list.append({
-                "degreeName": education.degree_name,
+                "degreeLevel": education.degree_name,
                 "stream": education.stream,
                 "university": education.university,
                 "fromDate": education.from_date,
@@ -310,7 +310,7 @@ class ProfileService:
         user = self.user_service.get_user_from_token(token)
 
         self.validation_service.validate_education(userId = education.userId,
-                                                    degreeName= education.degreeName, 
+                                                    degreeLevel= education.degreeLevel, 
                                                     stream= education.stream,
                                                     university= education.university, 
                                                     fromDate = education.fromDate,
@@ -319,7 +319,7 @@ class ProfileService:
         
         add_education = Education(
             user_id = education.userId,
-            degree_name = education.degreeName,
+            degree_name = education.degreeLevel,
             stream = education.stream,
             university = education.university,
             from_date = education.fromDate ,
