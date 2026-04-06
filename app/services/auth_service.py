@@ -150,11 +150,11 @@ class AuthService:
         for proj in user_create.resume.projects:
             project = Project(
                 user_id=new_user.id,
-                project_name=proj.get("projectName"),
-                project_url=proj.get("projectURL"),
-                description=proj.get("description"),
-                from_date=proj.get("fromDate"),
-                to_date=proj.get("toDate"),
+                project_name=proj.projectName,
+                project_url=proj.projectURL,
+                description=proj.description,
+                from_date=proj.fromDate,
+                to_date=proj.toDate,
                 is_active=1,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
