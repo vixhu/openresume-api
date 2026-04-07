@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends
+from app.schemas.profiles import ProfileCreate, ProfileUpdate
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
 
@@ -8,6 +9,18 @@ router = APIRouter(prefix="/profiles", tags=["Profiles API"])
 def view_resume(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.view_resume(token)
 
+
+@router.post("/")
+def add_profile(profile: ProfileCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.add_profile(profile, token)
+
+@router.put("/{profile_id}")
+def update_profile(profile_id, profile: ProfileUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.update_profile(profile_id, profile, token)
+
+@router.delete("/{profile_id}")
+def delete_profile(profile_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.delete_profile(profile_id, token)
 
 
 
