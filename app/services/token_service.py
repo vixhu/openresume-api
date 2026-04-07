@@ -23,13 +23,22 @@ class TokenService:
             raise HTTPException(status_code=401, detail = "Token has expired")
         except JWTError:
             raise HTTPException(status_code=401, detail = "Invalid Token")
+        
+    @staticmethod
+    def verify_temp_token(token: str):
+        try:
+            payload = jwt.decode(token, settings.temp_secret, algorithms = [settings.algorithm])
+            return payload["sub"]
+        except ExpiredSignatureError:
+            raise HTTPException(status_code=401, detail = "Token has expired")
+        except JWTError:
+            raise HTTPException(status_code=401, detail = "Invalid Token")
 
     def invalidate_unused_reset_tokens(self, user_id: int):
         reset_tokens = self.db.query(PasswordResetToken).filter(
             PasswordResetToken.user_id == user_id,
             PasswordResetToken.is_used == False,
-            PasswordResetToken.expires_at <= datetime.now()
-        .all())
+            PasswordResetToken.expires_at <= datetime.now()).all()
 
         for token in reset_tokens:
             token.is_used = True
@@ -48,7 +57,7 @@ class TokenService:
     def create_reset_token(self, user_id: int, user_role: str):
         return self.create_jwt_token(
             data={"sub": str(user_id),"role": user_role},
-            secret=settings.access_secret,
+            secret=settings.temp_secret,
             expires_delta=timedelta(minutes=settings.reset_token_expire_minutes),
         )
     
