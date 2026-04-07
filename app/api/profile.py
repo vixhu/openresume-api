@@ -8,7 +8,7 @@ from app.services import profile_service
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
 
-router = APIRouter(prefix="/profile", tags=["Profile API"])
+router = APIRouter(prefix="/profile", tags=["Profiles API"])
 
 @router.get("/")
 def view_resume(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
@@ -63,37 +63,7 @@ def delete_projects(project_id: int, token: str = Depends(oauth2_scheme), profil
     return profile_service.delete_project(project_id, token)
 
 
-@router.post("/skills")
-def add_skill(skill: SkillCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.add_skill(skill, token)
-
-@router.delete("/skills/{skill_id}")
-def delete_skill(skill_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.delete_skill(skill_id, token)
-
-
-@router.post("/certifications")
-def add_certification(certification: CertificationCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.add_certification(certification, token)
-
-@router.put("/certifications/{certification_id}")
-def update_certification(certification_id, certification: CertificationUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.update_certification(certification_id, certification, token)
-
-@router.delete("/certifications/{certification_id}")
-def delete_certification(certification_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.delete_certification(certification_id, token)
 
 
 
-@router.post("/achievements")
-def add_achievement(certification: CertificationCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.add_achievement(achievement, token)
 
-@router.put("/achievements/{achievement_id}")
-def update_achievement(achievement_id, certification: CertificationUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.update_achievement(achievement_id, update_achievement, token)
-
-@router.delete("/achievements/{achievement_id}")
-def delete_achievement(achievement_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.delete_achievement(achievement_id, token)
