@@ -11,6 +11,7 @@ from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
+from app.schemas.achievements import AchievementCreate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
 from app.schemas.educations import EducationCreate, EducationUpdate
 from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
@@ -496,6 +497,74 @@ class ProfileService:
             "message": "Certification deleted successfully"
         }
 
+
+    def add_achievement(self, achievement: AchievementCreate, token):
+        user = self.user_service.get_user_from_token(token)
+
+        if not achievement.achievementName:
+            raise HTTPException(status_code=404, detail="Please enter an Achievement Name")
+        if not achievement.date:
+            raise HTTPException(status_code=404, detail="Please enter the date")
+        
+        add_achievement = Achievement(
+            user_id = user.id,
+            achievement_name = achievement.achievementName,
+            date = achievement.date,
+            created_by = user.id,
+            created_at = datetime.now()
+        )
+
+        self.db.add(add_achievement)
+        self.db.commit()
+        return{
+            "message": "Achievement added successfully"
+        }
+    
+    def update_certification(self, certificationId, certification: CertificationUpdate, token):
+        user = self.user_service.get_user_from_token(token)
+
+        if not certificationId:
+            raise HTTPException(status_code=404, detail="Please enter the Certification ID")
+        
+        certification_record = self.db.query(Certification).filter(Certification.id == certificationId).first()
+        if not certification:
+            raise HTTPException(status_code=404, detail="Certification not found")
+        
+        check = self.db.query(Certification).filter(Certification.id == certificationId, Certification.user_id == user.id).first()
+        if not check:
+            raise HTTPException(status_code=404, detail="No record found")
+        
+        if not certification.courseName:
+            raise HTTPException(status_code=404, detail="Please enter the Course name")
+        if not certification.issuedBy:
+            raise HTTPException(status_code=404, detail="Please enter the Issued by")
+        
+        certification_record.course_name = certification.courseName
+        certification_record.issued_by = certification.issuedBy
+        certification_record.certificate_url = certification.certificateURL
+        certification_record.updated_by = user.id
+        certification_record.updated_at = datetime.now()
+
+        self.db.commit()
+        return{
+            "message": "Certification updated successfully"
+        }
+    
+    def delete_certification(self, certificationId: int, token):
+        user = self.user_service.get_user_from_token(token)
+
+        certification = self.db.query(Certification).filter(Certification.id == certificationId).first()
+        if not certification:
+            raise HTTPException(status_code=404, detail="Certification not found")
+
+        certification.is_active = False
+        certification.updated_by = user.id
+        certification.updated_at = datetime.now()
+
+        self.db.commit()
+        return{
+            "message": "Certification deleted successfully"
+        }
 
 def get_profile_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),
