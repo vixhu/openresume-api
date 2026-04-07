@@ -75,27 +75,27 @@ class ValidationService:
         policy = PasswordPolicySettings()
 
         if ' ' in password:
-            return{
+            return {
                 "is_valid": False,
-                "errors": "Password must not contain spaces"
+                "errors": ["Password must not contain spaces"]
             }
-    
+
         if len(password) < policy.minLength:
             errors.append(f"Password must be at least {policy.minLength} characters long")
 
         if len(password) > policy.maxLength:
             errors.append(f"Password must be less than {policy.maxLength} characters")
 
-        if policy.requireUppercase and not re.search(r'^[A-Z]', password):
-            errors.append("Password must contain atleast one uppercase letter")
+        if policy.requireUppercase and not re.search(r'[A-Z]', password):
+            errors.append("Password must contain at least one uppercase letter")
 
-        if policy.requireLowercase and not re.search(r'^[a-z]', password):
-            errors.append("Password must contain atleast one lowercase letter")
+        if policy.requireLowercase and not re.search(r'[a-z]', password):
+            errors.append("Password must contain at least one lowercase letter")
 
-        if policy.requireNumber and not re.search(r'^[0-9]', password):
-            errors.append("Password requires atleast one number")
+        if policy.requireNumber and not re.search(r'[0-9]', password):
+            errors.append("Password must contain at least one number")
 
-        if policy.requireSpecialChar and not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+        if policy.requireSpecialChar and not re.search(r'[!@#$%^&*(),.?\":{}|<>]', password):
             errors.append("Password must contain at least one special character")
 
         return {
