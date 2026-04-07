@@ -9,7 +9,7 @@ class ProfileCreate(BaseModel):
     behanceURL: Optional[str] = None
 
 class ProfileUpdate(BaseModel):
-    id: int
+    userId: int
     mobile: Optional[str] = None  
     githubURL: Optional[str] = None
     linkedinURL: Optional[str] = None
