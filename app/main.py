@@ -2,13 +2,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.security import OAuth2PasswordBearer
-from app.api import auth
+from app.api import auth, profile
 from app.models import users
 
 
 app = FastAPI(
-    title="Resume Builder API",
-    description="Backend Service API for Resume Builder Application",
+    title="OpenResume API",
+    description="Backend Service API for OpenResume",
     version="1.0.0",
     root_path="/"
 )
@@ -22,9 +22,9 @@ def custom_openapi():
         return app.openapi_schema
 
     openapi_schema = get_openapi(
-        title="Resume Builder API",
+        title="OpenResume API",
         version="1.0.0",
-        description="Backend Service API for Resume Builder Application",
+        description="Backend Service API for OpenResume",
         routes=app.routes,
     )
 
@@ -63,5 +63,6 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
+app.include_router(profile.router)
 
 
