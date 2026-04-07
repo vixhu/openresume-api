@@ -1,19 +1,62 @@
 from fastapi import APIRouter, Depends
+from app.schemas.educations import EducationCreate, EducationUpdate
+from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
+from app.schemas.projects import ProjectCreate, ProjectUpdate
 from app.services import profile_service
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
 
 router = APIRouter(prefix="/profile", tags=["Profile API"])
 
-@router.post("/")
+@router.get("/")
 def view_resume(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.view_resume(token)
 
-@router.post("/add-summary")
-def add_summary(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.add_summary(token)
 
-@router.post("/update-summary")
-def add_summary(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.update_summary(token)
+@router.post("/summaries")
+def add_summary(summary, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.add_summary(summary, token)
+
+@router.put("/summaries/{summary_id}")
+def add_summary(summary_id, summary, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.update_summary(summary_id, summary, token)
+
+
+@router.post("/educations")
+def add_education(education: EducationCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.add_education(education, token)
+
+@router.put("/educations/{education_id}")
+def update_education(education_id: int, education: EducationUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.update_education(education_id, education, token)
+
+@router.delete("/educations/{education_id}")
+def delete_education(education_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.delete_education(education_id, token)
+
+
+@router.post("/experiences")
+def add_experience(experience: ExperienceCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.add_experience(experience, token)
+
+@router.put("/experiences/{experience_id}")
+def update_experience(experience_id, experience: ExperienceUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.update_experience(experience_id, experience, token)
+
+@router.delete("/experiences/{experience_id}")
+def delete_experience(experience_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.delete_experience(experience_id, token)
+
+
+@router.post("/projects")
+def add_projects(project: ProjectCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.add_project(project, token)
+
+@router.put("/experiences/{experience_id}")
+def update_projects(project_id, project: ProjectUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.update_project(project_id, project, token)
+
+@router.delete("/experiences/{experience_id}")
+def delete_projects(experience_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.delete_project(experience_id, token)
 
