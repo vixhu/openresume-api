@@ -37,8 +37,8 @@ def logout(response: Response):
     return {"message": "Logged out"}
 
 @router.post("/forgot-password")
-def forgot_password(password_request: PasswordResetTokenCreate, auth_service: AuthService= Depends(get_auth_service)):
-    return auth_service.forgot_password(password_request.email)
+async def forgot_password(password_request: PasswordResetTokenCreate, auth_service: AuthService= Depends(get_auth_service)):
+    return await auth_service.forgot_password(password_request.email)
 
 @router.post("/reset/verify-otp")
 def verify_password_otp(verify_otp_request: VerifyTokenRequest,auth_service: AuthService= Depends(get_auth_service)):
@@ -49,6 +49,13 @@ def reset_password(password: ResetPasswordRequest,auth_service: AuthService= Dep
     return auth_service.reset_password(password)
 
 
-@router.post("/reset/resend-email-otp")
-def resend_email_otp(email_otp: OTPCreate,auth_service: AuthService= Depends(get_auth_service)):
-    return auth_service.resend_email_otp(email_otp)
+@router.post("/reset/resend-registration-otp")
+async def resend_registration_otp(registration_otp: OTPCreate,auth_service: AuthService= Depends(get_auth_service)):
+    subject = "OpenResume - Verify Your Email Address"
+    return await auth_service.resend_otp(registration_otp, subject)
+
+@router.post("/reset/resend-reset-otp")
+def resend_reset_otp(reset_otp: OTPCreate,auth_service: AuthService= Depends(get_auth_service)):
+    subject = "OpenResume - Reset Your Password"
+    return auth_service.resend_otp(reset_otp, subject)
+
