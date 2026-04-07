@@ -3,7 +3,7 @@ from app.schemas.skills import SkillCreate
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
 
-router = APIRouter(prefix="/skill", tags=["Skills API"])
+router = APIRouter(prefix="/skills", tags=["Skills API"])
 
 
 @router.post("/")
