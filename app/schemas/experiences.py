@@ -3,7 +3,6 @@ from datetime import date
 from typing import Optional
 
 class ExperienceCreate(BaseModel):
-    userId: int
     company: str
     jobRole: str
     description: str
@@ -12,7 +11,6 @@ class ExperienceCreate(BaseModel):
     location: Optional[str]
 
 class ExperienceUpdate(BaseModel):
-    id: int
     userId: int
     jobRole: str
     company: str
