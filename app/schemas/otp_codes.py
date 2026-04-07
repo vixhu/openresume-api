@@ -8,7 +8,6 @@ class OTPTypeEnum(str, Enum):
 class OTPCreate(BaseModel):
     token: str
     
-
 class OTPResponse(BaseModel):
     message: str
     userId: int
