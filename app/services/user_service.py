@@ -5,10 +5,13 @@ from app.database import get_db
 from app.models.profiles import Profile
 from app.models.users import User
 from app.schemas.users import UserCreate
+from app.services.token_service import TokenService, get_token_service
 
 class UserService:
-    def __init__(self,db):
+    def __init__(self,db,
+                 token_service: TokenService):
         self.db = db
+        self.token_service = token_service
 
     def get_user_by_mobile(self, mobile: int):
         user = self.db.query(Profile).filter(Profile.mobile == mobile).first()
@@ -49,7 +52,7 @@ class UserService:
 
 
     def get_user_from_token(self, token) -> Optional[User]:
-        user_id = self.token_service.verify_access_token(token)
+        user_id = self.token_service.verify_temp_token(token)
         user = self.get_user_by_id(user_id)
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
@@ -61,5 +64,6 @@ class UserService:
         return "user"
 
 def get_user_service(
-        db: Session = Depends(get_db)) -> UserService:
-    return UserService(db)
+        db: Session = Depends(get_db),
+        token_service: TokenService = Depends(get_token_service)) -> UserService:
+    return UserService(db, token_service)
