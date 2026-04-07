@@ -624,23 +624,23 @@ class ProfileService:
             "message": "Profile updated successfully"
         }
     
-    def delete_achievement(self, achievementId: int, token):
+    def delete_achievement(self, profileId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not achievementId:
-            raise HTTPException(status_code=404, detail="Please enter the Achievement ID")
+        if not profileId:
+            raise HTTPException(status_code=404, detail="Please enter the Profile ID")
 
-        achievement = self.db.query(Achievement).filter(Achievement.id == achievementId, Achievement.user_id == user.id).first()
-        if not achievement:
-            raise HTTPException(status_code=404, detail="Achievement not found")
+        profile = self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first()
+        if not profile:
+            raise HTTPException(status_code=404, detail="Profile not found")
 
-        achievement.is_active = False
-        achievement.updated_by = user.id
-        achievement.updated_at = datetime.now()
+        profile.is_active = False
+        profile.updated_by = user.id
+        profile.updated_at = datetime.now()
 
         self.db.commit()
         return{
-            "message": "Achievement deleted successfully"
+            "message": "Profile deleted successfully"
         }
 
 def get_profile_service(db : Session = Depends(get_db),
