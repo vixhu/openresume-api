@@ -1,7 +1,8 @@
 import datetime
-from datetime import timedelta
+from datetime import timedelta, datetime
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.config import Settings
 from app.database import get_db
@@ -15,7 +16,7 @@ from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
 from app.schemas.otp_codes import OTPCreate
-from app.schemas.password_reset_tokens import PasswordResetTokenCreate
+from app.schemas.password_reset_tokens import PasswordResetTokenCreate, ResetPasswordRequest
 from app.schemas.users import UserCreate
 from app.services.otp_service import OTPService, get_otp_service
 from app.services.password_service import PasswordService, get_password_service
@@ -224,7 +225,8 @@ class AuthService:
             self.db.rollback()
             raise HTTPException(status_code=500, detail=str(e))
 
-        await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user)
+        subject = "OpenResume - Verify Your Email Address"
+        await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user, subject=subject)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
 
@@ -285,18 +287,7 @@ class AuthService:
         return response
     
     def check_password_policy(self, password: str):
-        validation_result = self.password_service.check_password_policy(password)
-        if not validation_result["is_valid"]:
-            return JSONResponse(content={
-                "valid": False,
-                "message": "Password does not meet the security requirements.",
-                "errors": validation_result["errors"]
-            })
-        else:
-            return JSONResponse(content={
-                "valid": True,
-                "message": "Password meets the security requirements."
-            })
+        return self.validation_serivce.check_password_validity(password)
 
     def verify_otp_email(self, token, otpCode):
         user = self.user_service.get_user_from_token(token)
@@ -304,12 +295,13 @@ class AuthService:
 
         return self.otp_service.verify_otp(OTP_TYPE_EMAIL, user, otpCode)
     
-    def forgot_password(self, email):
+    async def forgot_password(self, email):
         user = self.user_service.get_user_by_email(email)
         if user is None:
             raise HTTPException(status_code=404, detail="Email not found")
         
-        self.otp_service.process_otp(OTP_TYPE_EMAIL, user)
+        subject = "OpenResume - Reset Your Password"
+        await self.otp_service.process_otp(OTP_TYPE_EMAIL, user, subject)
         role = self.user_service.get_user_role(user)
         temp_token = self.token_service.create_temp_token(user.id, role)
 
@@ -324,16 +316,17 @@ class AuthService:
         expires_at = datetime.now() + timedelta(minutes=settings.reset_token_expire_minutes)
 
         new_token = PasswordResetToken(
-            user_id=user.id,
+            user_id=user.id,  
             reset_token=reset_token,
-            expires_at=expires_at
+            expires_at=expires_at,
+            created_by =user.id
         )
         self.db.add(new_token)
         self.db.commit()
 
         return {"message": "OTP is verified", "resetToken": reset_token}
 
-    def reset_password(self, password: PasswordResetTokenCreate):
+    def reset_password(self, password: ResetPasswordRequest):
         user = self.user_service.get_user_from_token(password.resetToken)
 
         db_token = self.db.query(PasswordResetToken).filter(
@@ -347,22 +340,26 @@ class AuthService:
         db_token.is_used = True
         db_token.updated_at = datetime.now()
 
-        validation_result = self.password_service.check_password_policy(password.newPassword)
-        if not validation_result['is_valid']:
-            raise HTTPException(status_code=400, detail=validation_result["errors"])
+        validation_result = self.validation_serivce.check_password_validity(password.newPassword)
+        if not validation_result["is_valid"]:
+            return JSONResponse(content={
+                "valid": False,
+                "message": "Password does not meet the security requirements.",
+                "errors": validation_result["errors"]
+            })
 
-        user.password_hash = self.password_service.hash_paasword(password.newPassword)
+        user.password = self.password_service.hash_password(password.newPassword)
         self.token_service.invalidate_unused_reset_tokens(user.id)
         self.db.commit()
 
         return {"message": "Password reset successfully"}
 
-    def resend_email_otp(self, email_otp: OTPCreate):
-        user = self.user_service.get_user_from_token(email_otp.token)
+    async def resend_otp(self, otp: OTPCreate, subject):
+        user = self.user_service.get_user_from_token(otp.token)
         if user.is_email_verified:
             return {"message": "Email is already verified"}
         else:
-            self.otp_service.process_otp(OTP_TYPE_EMAIL, user)
+            await self.otp_service.process_otp(OTP_TYPE_EMAIL, user, subject=subject)
             self.otp_service.invalidate_unused_otp(OTP_TYPE_EMAIL, user.id)
             return {"message": "OTP sent to your Email"}
 
