@@ -29,7 +29,7 @@ class OTPService:
         return str(secrets.randbelow(10 ** NO_OF_DIGITS)).zfill(NO_OF_DIGITS)
 
 
-    async def process_otp(self, otpType: str, user):
+    async def process_otp(self, otpType: str, user, subject):
         otp = self.generate_otp()
         expiry_time = datetime.now() + timedelta(minutes=OTP_EXPIRY_MINUTES)
         new_otp = OTPCode(
@@ -47,7 +47,7 @@ class OTPService:
         if otpType == OTP_TYPE_EMAIL:
             email = user.email 
             firstname = user.firstname
-            await self.communication_service._send_sms_via_email(email,firstname,otp)
+            await self.communication_service._send_sms_via_email(email,firstname,otp, subject=subject)
             
         return OTPResponse(
             message=f"OTP sent successfully to {otpType}",
