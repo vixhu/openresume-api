@@ -376,7 +376,7 @@ class ProfileService:
         education_record.cgpa = education.cgpa if education.cgpa else None
         
         education_record.updated_by = user.id
-        education_record.updated_at = datetime.now()
+        education_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -395,7 +395,7 @@ class ProfileService:
 
         education.is_active = False
         education.updated_by = user.id
-        education.updated_at = datetime.now()
+        education.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -415,7 +415,7 @@ class ProfileService:
             user_id = user.id,
             skill_name = skill.skillName,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_skill)
@@ -661,7 +661,7 @@ class ProfileService:
 
     #     profile.is_active = False
     #     profile.updated_by = user.id
-    #     profile.updated_at = datetime.now()
+    #     profile.updated_at = datetime.utcnow()
 
     #     self.db.commit()
     #     return{
