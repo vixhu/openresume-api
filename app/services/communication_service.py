@@ -39,7 +39,7 @@ class CommunicationService:
         self.logo_path = logo_path
 
     
-    async def _send_sms_via_email(self, email: str, firstname: str, otpCode: str):
+    async def _send_sms_via_email(self, email: str, firstname: str, otpCode: str, subject: str):
         try:
 
             html_content = """<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -86,7 +86,7 @@ class CommunicationService:
                                                     <tr style="margin:0;padding:0">
                                                     <td align="center" data-id="__react-email-column" style="margin:0;padding:0;padding-bottom:20px">
                                                         <h1 style="margin:0;padding:0;font-size:22px;font-weight:600;color:#111827">
-                                                        <span>Supersume</span>
+                                                        <span>OpenResume</span>
                                                         </h1>
                                                     </td>
                                                     </tr>
@@ -115,7 +115,7 @@ class CommunicationService:
                                                         <span>Expires in 10 minutes.</span>
                                                         </p>
                                                         <p style="margin:6px 0 0;padding:0;font-size:12px;color:#9ca3af">
-                                                        <span>If you didn't sign up for Supersume, you can safely ignore this email.</span>
+                                                        <span>If you didn’t request or initiate this action, you can safely ignore this message.</span>
                                                         </p>
                                                     </td>
                                                     </tr>
@@ -150,9 +150,9 @@ class CommunicationService:
             html_content = html_content.format(firstname=firstname, otpCode=otpCode)
 
             params: resend.Emails.SendParams = {
-                "from": "Supersume <resume@vichu.xyz>",
+                "from": "OpenResume <resume@vichu.xyz>",
                 "to": [email],
-                "subject": "Supersume - Verify Your Email Address",
+                "subject": subject,
                 "html": html_content,
             }
 
