@@ -30,7 +30,7 @@ class ProfileService:
 
     def view_resume(self, token):
         user = self.user_service.get_user_from_token(token)
-        summary = self.db.query(Summary).filter(Summary.user_id == user.id, Summary.is_active == True).first()
+        summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
         if not summary:
             raise HTTPException(status_code=404, detail="Bio not found")
         
@@ -54,17 +54,17 @@ class ProfileService:
 
         educations = self.db.query(Education).filter(Education.user_id == user.id,Education.is_active == True).order_by(
                     case(
-                        (Education.degree_name == "High School", 1),
-                        (Education.degree_name == "Higher Secondary", 2),
-                        (Education.degree_name == "Bachelors", 3),
-                        (Education.degree_name == "Masters", 4),
-                        (Education.degree_name == "PHD", 5),
+                        (Education.degree_level == "Associate", 1),
+                        (Education.degree_level == "Diploma", 2),
+                        (Education.degree_level == "Bachelors", 3),
+                        (Education.degree_level == "Masters", 4),
+                        (Education.degree_level == "Doctorate", 5),
                         else_=6)).all()
 
         education_list=[]
         for education in educations:
             education_list.append({
-                "degreeLevel": education.degree_name,
+                "degreeLevel": education.degree_level,
                 "stream": education.stream,
                 "university": education.university,
                 "fromDate": education.from_date,
@@ -80,7 +80,7 @@ class ProfileService:
                 "date": achievement.date
             })
 
-        skills = self.db.query(Skill).filter(Skill.user_id == user.id, Skill.is_active == True).order_by(asc(Skill.skill_name))
+        skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name))
         skill_list=[]
         for skill in skills:
             skill_list.append({
@@ -108,22 +108,14 @@ class ProfileService:
             })
 
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
-        profile_list=[]
-        for profile in profiles:
-            profile_list.append({
-                "mobile": profile.mobile,
-                "githubURL": profile.github_url,
-                "linkedinURL": profile.linkedin_url,
-                "twitterURL": profile.twitter_url,
-                "behanceURL": profile.behance_url
-            })
+        
 
         return{
             "user": user_data,
             "summary": summary,
             "experiences": experience_list,
             "projects": project_list,
-            "profiles": profile_list,
+            "profiles": profiles,
             "skills": skill_list,
             "educations": education_list,
             "achievements": achievement_list
@@ -265,7 +257,7 @@ class ProfileService:
         if not project.id:
             raise HTTPException(status_code=404, detail="Please enter the project id")
         
-        project_record = self.db.query(Project).filter(Project.id == project.id, Project.user_id == ).first()
+        project_record = self.db.query(Project).filter(Project.id == project.id, Project.user_id == project.userId).first()
         if not project_record:
             raise HTTPException(status_code=404, detail="Project not found")
         
