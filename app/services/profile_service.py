@@ -11,7 +11,7 @@ from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
-from app.schemas.achievements import AchievementCreate
+from app.schemas.achievements import AchievementCreate, AchievementUpdate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
 from app.schemas.educations import EducationCreate, EducationUpdate
 from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
@@ -520,34 +520,35 @@ class ProfileService:
             "message": "Achievement added successfully"
         }
     
-    def update_certification(self, certificationId, certification: CertificationUpdate, token):
+    def update_achievement(self, achievementId, achievement: AchievementUpdate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not certificationId:
-            raise HTTPException(status_code=404, detail="Please enter the Certification ID")
+        if not achievementId:
+            raise HTTPException(status_code=404, detail="Please enter the Achievement ID")
+        if not achievement.achievementName:
+            raise HTTPException(status_code=404, detail="Please enter the Achievement Name")
+        if not achievement.date:
+            raise HTTPException(status_code=404, detail="Please enter the date")
         
-        certification_record = self.db.query(Certification).filter(Certification.id == certificationId).first()
-        if not certification:
-            raise HTTPException(status_code=404, detail="Certification not found")
         
-        check = self.db.query(Certification).filter(Certification.id == certificationId, Certification.user_id == user.id).first()
+        achievement_record = self.db.query(Achievement).filter(Achievement.id == achievementId).first()
+        if not achievement_record:
+            raise HTTPException(status_code=404, detail="Achievement not found")
+        
+        check = self.db.query(Achievement).filter(Achievement.id == achievementId, Achievement.user_id == user.id).first()
         if not check:
             raise HTTPException(status_code=404, detail="No record found")
         
-        if not certification.courseName:
-            raise HTTPException(status_code=404, detail="Please enter the Course name")
-        if not certification.issuedBy:
-            raise HTTPException(status_code=404, detail="Please enter the Issued by")
         
-        certification_record.course_name = certification.courseName
-        certification_record.issued_by = certification.issuedBy
-        certification_record.certificate_url = certification.certificateURL
-        certification_record.updated_by = user.id
-        certification_record.updated_at = datetime.now()
+        
+        achievement_record.achievement_name = achievement.achievementName
+        achievement_record.date = achievement.date
+        achievement_record.updated_by = user.id
+        achievement_record.updated_at = datetime.now()
 
         self.db.commit()
         return{
-            "message": "Certification updated successfully"
+            "message": "Achievement updated successfully"
         }
     
     def delete_certification(self, certificationId: int, token):
