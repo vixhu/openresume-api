@@ -15,7 +15,7 @@ from app.schemas.achievements import AchievementCreate, AchievementUpdate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
 from app.schemas.educations import EducationCreate, EducationUpdate
 from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
-from app.schemas.profiles import ProfileCreate
+from app.schemas.profiles import ProfileCreate, ProfileUpdate
 from app.schemas.projects import ProjectCreate, ProjectUpdate
 from app.schemas.skills import SkillCreate
 from app.services.user_service import UserService, get_user_service
@@ -595,38 +595,33 @@ class ProfileService:
         self.db.add(add_profile)
         self.db.commit()
         return{
-            "message": "Profiles added successfully"
+            "message": "Profile added successfully"
         }
     
-    def update_achievement(self, achievementId, achievement: AchievementUpdate, token):
+    def update_profile(self, profileId, profile: ProfileUpdate, token):
         user = self.user_service.get_user_from_token(token)
 
-        if not achievementId:
-            raise HTTPException(status_code=404, detail="Please enter the Achievement ID")
-        if not achievement.achievementName:
-            raise HTTPException(status_code=404, detail="Please enter the Achievement Name")
-        if not achievement.date:
-            raise HTTPException(status_code=404, detail="Please enter the date")
+        if not profileId:
+            raise HTTPException(status_code=404, detail="Please enter the Profile ID")
         
+        profile_record = self.db.query(Profile).filter(Profile.id == profileId).first()
+        if not profile_record:
+            raise HTTPException(status_code=404, detail="Profile not found")
+
+        if not self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first():
+            raise HTTPException(status_code=404, detail="Profile doesn't match with the user")
         
-        achievement_record = self.db.query(Achievement).filter(Achievement.id == achievementId).first()
-        if not achievement_record:
-            raise HTTPException(status_code=404, detail="Achievement not found")
-        
-        check = self.db.query(Achievement).filter(Achievement.id == achievementId, Achievement.user_id == user.id).first()
-        if not check:
-            raise HTTPException(status_code=404, detail="No record found")
-        
-        
-        
-        achievement_record.achievement_name = achievement.achievementName
-        achievement_record.date = achievement.date
-        achievement_record.updated_by = user.id
-        achievement_record.updated_at = datetime.now()
+        profile_record.mobile = profile.mobile
+        profile_record.github_url = profile.githubURL
+        profile_record.linkedin_url = profile.linkedinURL
+        profile_record.twitter_url = profile.twitterURL
+        profile_record.behance_url = profile.behanceURL
+        profile_record.updated_by = user.id
+        profile_record.updated_at = datetime.now()
 
         self.db.commit()
         return{
-            "message": "Achievement updated successfully"
+            "message": "Profile updated successfully"
         }
     
     def delete_achievement(self, achievementId: int, token):
