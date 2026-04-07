@@ -126,16 +126,22 @@ class ProfileService:
     
     def add_summary(self, summary: str, token):
         user = self.user_service.get_user_from_token(token)
+
+        if self.db.query(Summary).filter(Summary.user_id == user.id).first():
+            raise HTTPException(status_code=400, detail="Summary already exists")
+        
         self.validation_service.validate_summary(summary=summary)
         
         add_summary = Summary(
                             user_id = user.id,
-                            summary = summary)
+                            summary = summary,
+                            created_by = user.id,
+                            created_at = datetime.utcnow())
         
         self.db.add(add_summary)
         self.db.commit()
         return{
-            "message": "Bio added successfully"
+            "message": "Summary added successfully"
         }
 
     def update_summary(self, summaryId: int, summary, token):
@@ -147,11 +153,11 @@ class ProfileService:
                 
         existing_summary = self.db.query(Summary).filter(Summary.id == summaryId, Summary.user_id == user.id).first()
         if not existing_summary:
-            raise HTTPException(status_code=404, detail="User Summary not found")
+            raise HTTPException(status_code=404, detail="Summary not found")
         
         existing_summary.summary = summary
         existing_summary.updated_by = user.id
-        existing_summary.updated_at = datetime.now()
+        existing_summary.updated_at = datetime.utcnow()
         self.db.commit()
 
         return{
@@ -179,7 +185,7 @@ class ProfileService:
             to_date = experience.toDate if experience.toDate else None,
             location = experience.location,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_experience)
@@ -194,7 +200,7 @@ class ProfileService:
         if not experienceId:
             raise HTTPException(status_code=404, detail="Experience ID not found")
 
-        self.validation_service.validate_experience(userId = user.id,
+        self.validation_service.validate_experience(userId = experience.userId,
                                                     company = experience.company, 
                                                     jobRole = experience.jobRole, 
                                                     description = experience.description, 
@@ -202,7 +208,9 @@ class ProfileService:
                                                     toDate = experience.toDate,
                                                     location = experience.location)
         
-        experience_record = self.db.query(Experience).filter(Experience.id == experienceId, Experience.user_id == user.id).first()
+        experience_record = self.db.query(Experience).filter(Experience.id == experienceId, Experience.user_id == experience.userId).first()
+        if not experience_record:
+            raise HTTPException(status_code=400, detail="Experience not found")
 
         experience_record.company = experience.company
         experience_record.description = experience.description if experience.description else None
@@ -210,7 +218,7 @@ class ProfileService:
         experience_record.to_date = experience.toDate if experience.toDate else None
         experience_record.location = experience.location
         experience_record.updated_by = user.id
-        experience_record.updated_at = datetime.now()
+        experience_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -228,7 +236,7 @@ class ProfileService:
 
         experience.is_active = False
         experience.updated_by = user.id
-        experience.updated_at = datetime.now()
+        experience.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -238,22 +246,22 @@ class ProfileService:
     def add_project(self, project: ProjectCreate, token):
         user = self.user_service.get_user_from_token(token)
 
-        self.validation_service.validate_project(userId = project.userId,
+        self.validation_service.validate_project(userId = user.id,
                                                 projectName= project.projectName, 
-                                                projectUrl= project.projectURL,
+                                                projectURL= project.projectURL,
                                                 description = project.description, 
                                                 fromDate = project.fromDate,
                                                 toDate = project.toDate)
         
         add_project = Project(
-            user_id = project.userId,
+            user_id = user.id,
             project_name = project.projectName,
             project_url = project.projectURL if project.projectURL else None,
             description = project.description,
             from_date = project.fromDate ,
             to_date = project.toDate if project.toDate else None,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_project)
@@ -268,13 +276,13 @@ class ProfileService:
         if not projectId:
             raise HTTPException(status_code=404, detail="Projects ID not found")
         
-        project_record = self.db.query(Project).filter(Project.id == projectId, Project.user_id == user.id).first()
+        project_record = self.db.query(Project).filter(Project.id == projectId, Project.user_id == project.userId).first()
         if not project_record:
             raise HTTPException(status_code=404, detail="Project not found")
         
         self.validation_service.validate_project(userId = user.id,
                                                 projectName= project.projectName, 
-                                                projectUrl= project.projectURL,
+                                                projectURL= project.projectURL,
                                                 description = project.description, 
                                                 fromDate = project.fromDate,
                                                 toDate = project.toDate)
@@ -286,7 +294,7 @@ class ProfileService:
         project_record.to_date = project.toDate if project.toDate else None
         
         project_record.updated_by = user.id
-        project_record.updated_at = datetime.now()
+        project_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -305,7 +313,7 @@ class ProfileService:
 
         project.is_active = False
         project.updated_by = user.id
-        project.updated_at = datetime.now()
+        project.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -325,14 +333,14 @@ class ProfileService:
         
         add_education = Education(
             user_id = user.id,
-            degree_name = education.degreeLevel,
+            degree_level = education.degreeLevel,
             stream = education.stream,
             university = education.university,
             from_date = education.fromDate ,
             to_date = education.toDate if education.toDate else None,
             cgpa = education.cgpa if education.cgpa else None,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_education)
@@ -341,34 +349,34 @@ class ProfileService:
             "message": "Education added successfully"
         }
     
-    def update_education(self, educationId, education_update: EducationUpdate, token):
+    def update_education(self, educationId, education: EducationUpdate, token):
         user = self.user_service.get_user_from_token(token)
 
         if not educationId:
             raise HTTPException(status_code=404, detail="Education ID not found")
         
-        education = self.db.query(Education).filter(Education.id == educationId, Education.user_id == user.id).first()
-        if not education:
+        education_record = self.db.query(Education).filter(Education.id == educationId, Education.user_id == education.userId).first()
+        if not education_record:
             raise HTTPException(status_code=404, detail="No record found")
         
-        if not education_update.degreeLevel:
+        if not education.degreeLevel:
             raise HTTPException(status_code=404, detail="Please enter the degree name")
-        if not education_update.stream:
+        if not education.stream:
             raise HTTPException(status_code=404, detail="Please enter the stream")
-        if not education_update.university:
+        if not education.university:
                 raise HTTPException(status_code=404, detail="Please enter the university")
-        if not education_update.fromDate:
+        if not education.fromDate:
             raise HTTPException(status_code=404, detail="Please enter from date")
                 
-        education.degree_level = education_update.degreeLevel
-        education.stream = education_update.stream
-        education.university = education_update.university
-        education.from_date = education_update.fromDate
-        education.to_date = education_update.toDate if education_update.toDate else None
-        education.cgpa = education_update.cgpa if education_update.cgpa else None
+        education_record.degree_level = education.degreeLevel
+        education_record.stream = education.stream
+        education_record.university = education.university
+        education_record.from_date = education.fromDate
+        education_record.to_date = education.toDate if education.toDate else None
+        education_record.cgpa = education.cgpa if education.cgpa else None
         
-        education.updated_by = user.id
-        education.updated_at = datetime.now()
+        education_record.updated_by = user.id
+        education_record.updated_at = datetime.now()
 
         self.db.commit()
         return{
@@ -399,6 +407,9 @@ class ProfileService:
 
         if not skill.skillName:
             raise HTTPException(status_code=404, detail="Please enter the skill name")
+        
+        if self.db.query(Skill).filter(Skill.skill_name == skill.skillName, Skill.user_id == user.id).first():
+            raise HTTPException(status_code=404, detail="Skill already exists")
                 
         add_skill = Skill(
             user_id = user.id,
@@ -421,10 +432,8 @@ class ProfileService:
         if not skill:
             raise HTTPException(status_code=404, detail="Skill not found")
 
-        skill.is_active = False
-        skill.updated_by = user.id
-        skill.updated_at = datetime.now()
-
+        self.db.delete(skill)
+        
         self.db.commit()
         return{
             "message": "Skill deleted successfully"
@@ -438,13 +447,20 @@ class ProfileService:
         if not certification.issuedBy:
             raise HTTPException(status_code=404, detail="Please enter the stream")
         
+        if self.db.query(Certification).filter(
+            Certification.user_id == user.id,
+            Certification.course_name == certification.courseName,
+            Certification.issued_by == certification.issuedBy
+        ).first():
+            raise HTTPException(status_code=400, detail="Certification already exists")
+        
         add_certification = Certification(
             user_id = user.id,
             course_name = certification.courseName,
             certificate_url = certification.certificateURL,
             issued_by = certification.issuedBy,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_certification)
@@ -463,7 +479,7 @@ class ProfileService:
         if not certification:
             raise HTTPException(status_code=404, detail="Certification not found")
         
-        check = self.db.query(Certification).filter(Certification.id == certificationId, Certification.user_id == user.id).first()
+        check = self.db.query(Certification).filter(Certification.id == certificationId, Certification.user_id == certification.userId).first()
         if not check:
             raise HTTPException(status_code=404, detail="No record found")
         
@@ -476,7 +492,7 @@ class ProfileService:
         certification_record.issued_by = certification.issuedBy
         certification_record.certificate_url = certification.certificateURL
         certification_record.updated_by = user.id
-        certification_record.updated_at = datetime.now()
+        certification_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -492,10 +508,10 @@ class ProfileService:
 
         certification.is_active = False
         certification.updated_by = user.id
-        certification.updated_at = datetime.now()
+        certification.updated_at = datetime.utcnow()
 
         self.db.commit()
-        return{
+        return{                                        
             "message": "Certification deleted successfully"
         }
 
@@ -508,12 +524,18 @@ class ProfileService:
         if not achievement.date:
             raise HTTPException(status_code=404, detail="Please enter the date")
         
+        if self.db.query(Achievement).filter(
+            Achievement.achievement_name == achievement.achievementName,
+            Achievement.date == achievement.date
+        ).first():
+            raise HTTPException(status_code=400, detail="Achievement already exists")
+        
         add_achievement = Achievement(
             user_id = user.id,
             achievement_name = achievement.achievementName,
             date = achievement.date,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_achievement)
@@ -546,7 +568,7 @@ class ProfileService:
         achievement_record.achievement_name = achievement.achievementName
         achievement_record.date = achievement.date
         achievement_record.updated_by = user.id
-        achievement_record.updated_at = datetime.now()
+        achievement_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -565,7 +587,7 @@ class ProfileService:
 
         achievement.is_active = False
         achievement.updated_by = user.id
-        achievement.updated_at = datetime.now()
+        achievement.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
@@ -609,7 +631,7 @@ class ProfileService:
         if not profile_record:
             raise HTTPException(status_code=404, detail="Profile not found")
 
-        if not self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first():
+        if not self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == profile.userId).first():
             raise HTTPException(status_code=404, detail="Profile doesn't match with the user")
         
         self.validation_service.validate_profile(profile.mobile, profile.githubURL, profile.linkedinURL, profile.twitterURL, profile.behanceURL)
