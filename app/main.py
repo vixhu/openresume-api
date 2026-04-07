@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.security import OAuth2PasswordBearer
-from app.api import auth, profile
+from app.api import achievement, auth, certification, education, experience, profile, project, skill, summary
 from app.models import users
 
 
@@ -64,5 +64,12 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(profile.router)
+app.include_router(summary.router)
+app.include_router(experience.router)
+app.include_router(project.router)
+app.include_router(education.router)
+app.include_router(skill.router)
+app.include_router(achievement.router)
+app.include_router(certification.router)
 
 
