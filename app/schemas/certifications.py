@@ -7,7 +7,6 @@ class CertificationCreate(BaseModel):
     certificateURL: Optional[HttpUrl] = None
 
 class CertificationUpdate(BaseModel):
-    id: int
     userId: int
     courseName: str
     issuedBy: str
