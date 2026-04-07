@@ -220,7 +220,7 @@ class ProfileService:
         if not experienceId:
             raise HTTPException(status_code=404, detail="Experience ID not found")
 
-        experience = self.db.query(Experience).filter(Experience.id == experienceId).first()
+        experience = self.db.query(Experience).filter(Experience.id == experienceId, Experience.user_id == user.id).first()
         if not experience:
             raise HTTPException(status_code=404, detail="Experience not found")
 
@@ -297,7 +297,7 @@ class ProfileService:
         if not projectId:
             raise HTTPException(status_code=404, detail="Projects ID not found")
 
-        project = self.db.query(Project).filter(Project.id == projectId).first()
+        project = self.db.query(Project).filter(Project.id == projectId, Project.user_id == user.id).first()
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
 
@@ -379,7 +379,7 @@ class ProfileService:
         if not educationId:
             raise HTTPException(status_code=404, detail="Education ID not found")
 
-        education = self.db.query(Education).filter(Education.id == educationId).first()
+        education = self.db.query(Education).filter(Education.id == educationId, Education.user_id == user.id).first()
         if not education:
             raise HTTPException(status_code=404, detail="Education not found")
 
@@ -415,7 +415,7 @@ class ProfileService:
     def delete_skill(self, skillId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        skill = self.db.query(Skill).filter(Skill.id == skillId).first()
+        skill = self.db.query(Skill).filter(Skill.id == skillId, Skill.user_id == user.id).first()
         if not skill:
             raise HTTPException(status_code=404, detail="Skill not found")
 
@@ -484,7 +484,7 @@ class ProfileService:
     def delete_certification(self, certificationId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        certification = self.db.query(Certification).filter(Certification.id == certificationId).first()
+        certification = self.db.query(Certification).filter(Certification.id == certificationId, Certification.user_id == user.id).first()
         if not certification:
             raise HTTPException(status_code=404, detail="Certification not found")
 
@@ -551,20 +551,23 @@ class ProfileService:
             "message": "Achievement updated successfully"
         }
     
-    def delete_certification(self, certificationId: int, token):
+    def delete_achievement(self, achievementId: int, token):
         user = self.user_service.get_user_from_token(token)
 
-        certification = self.db.query(Certification).filter(Certification.id == certificationId).first()
-        if not certification:
-            raise HTTPException(status_code=404, detail="Certification not found")
+        if not achievementId:
+            raise HTTPException(status_code=404, detail="Please enter the Achievement ID")
 
-        certification.is_active = False
-        certification.updated_by = user.id
-        certification.updated_at = datetime.now()
+        achievement = self.db.query(Achievement).filter(Achievement.id == achievementId, Achievement.user_id == user.id).first()
+        if not achievement:
+            raise HTTPException(status_code=404, detail="Achievement not found")
+
+        achievement.is_active = False
+        achievement.updated_by = user.id
+        achievement.updated_at = datetime.now()
 
         self.db.commit()
         return{
-            "message": "Certification deleted successfully"
+            "message": "Achievement deleted successfully"
         }
 
 def get_profile_service(db : Session = Depends(get_db),
