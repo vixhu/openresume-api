@@ -1,14 +1,12 @@
 from pydantic import BaseModel
-from datetime import datetime
 
 class PasswordResetTokenCreate(BaseModel):
-    userId: int
-    resetToken: str
-    expiresAt: datetime
+    email: str
 
 class VerifyTokenRequest(BaseModel):
     token: str
-    otp: int
+    otp: str
 
 class ResetPasswordRequest(BaseModel):
-    password: str
+    newPassword: str
+    resetToken: str
