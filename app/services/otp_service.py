@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.otp_codes import OTPCode
 from app.models.users import User
 from app.schemas.users import UserCreate
+from app.services.user_service import UserService, get_user_service
 
 OTP_EXPIRY_MINUTES = 10
 NO_OF_DIGITS = 6
@@ -20,9 +21,11 @@ OTP_LENGTH = 6
 class OTPService:
 
     def __init__(self, db: Session,
-                communication_service: CommunicationService):
+                communication_service: CommunicationService,
+                user_service: UserService):
         self.db = db
         self.communication_service=communication_service
+        self.user_service = user_service
 
     @staticmethod
     def generate_otp() -> str:
@@ -36,7 +39,7 @@ class OTPService:
             user_id=user.id,
             otp_code=otp,
             otp_type=otpType,
-            created_at=datetime.now(),
+            created_at=datetime.utcnow(),
             created_by=1,
             expires_at=expiry_time,
             is_used=False
@@ -56,6 +59,9 @@ class OTPService:
 
     def verify_otp(self, otpType: str, user: UserCreate, otpCode: str):
         self.check_otp_validity(otpCode)
+        user = self.user_service.get_user_by_username(user.username)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
         otp_record = self.db.query(OTPCode).filter(
             and_(
                 OTPCode.user_id == user.id,
@@ -112,5 +118,6 @@ class OTPService:
         
 def get_otp_service(
         db: Session = Depends(get_db),
-        communication_service: CommunicationService = Depends(get_communication_service)) -> OTPService:
-    return OTPService(db,communication_service)
+        communication_service: CommunicationService = Depends(get_communication_service),
+        user_service: UserService = Depends(get_user_service)) -> OTPService:
+    return OTPService(db,communication_service, user_service)
