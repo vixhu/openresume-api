@@ -255,20 +255,21 @@ class ValidationService:
         if not mobile.isdigit():
             raise HTTPException(status_code=400, detail="Mobile number must contain only digits")
 
-        if len(mobile) > mobileNumberLimit:
-            raise HTTPException(status_code=400, detail="Mobile number character limit exceeded")
-        
-        if len(githubURL) > URLLimit:
-            raise HTTPException(status_code=400, detail="GitHub URL character limit exceeded")
-        
-        if len(linkedinURL) > URLLimit:
-            raise HTTPException(status_code=400, detail="LinkedIn URL character limit exceeded")
-        
-        if len(twitterURL) > URLLimit:
-            raise HTTPException(status_code=400, detail="Twitter URL character limit exceeded")
-        
-        if len(behanceURL) > URLLimit:
-            raise HTTPException(status_code=400, detail="Behance URL character limit exceeded")
+        if mobile:
+            if len(mobile) > mobileNumberLimit:
+                raise HTTPException(status_code=400, detail="Mobile number character limit exceeded")
+        if githubURL:
+            if len(githubURL) > URLLimit:
+                raise HTTPException(status_code=400, detail="GitHub URL character limit exceeded")  
+        if linkedinURL:
+            if len(linkedinURL) > URLLimit:
+                raise HTTPException(status_code=400, detail="LinkedIn URL character limit exceeded")
+        if twitterURL:
+            if len(twitterURL) > URLLimit:
+                raise HTTPException(status_code=400, detail="Twitter URL character limit exceeded") 
+        if behanceURL:
+            if len(behanceURL) > URLLimit:
+                raise HTTPException(status_code=400, detail="Behance URL character limit exceeded")
 
     
     def validate_user_id(self, userId):

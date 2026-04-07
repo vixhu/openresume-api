@@ -1,4 +1,5 @@
 import datetime
+from datetime import datetime
 from fastapi import Depends, HTTPException
 from sqlalchemy import asc, case, desc
 from sqlalchemy.orm import Session
@@ -589,7 +590,7 @@ class ProfileService:
             twitter_url = profile.twitterURL,
             behance_url = profile.behanceURL,
             created_by = user.id,
-            created_at = datetime.now()
+            created_at = datetime.utcnow()
         )
 
         self.db.add(add_profile)
@@ -611,37 +612,39 @@ class ProfileService:
         if not self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first():
             raise HTTPException(status_code=404, detail="Profile doesn't match with the user")
         
+        self.validation_service.validate_profile(profile.mobile, profile.githubURL, profile.linkedinURL, profile.twitterURL, profile.behanceURL)
+        
         profile_record.mobile = profile.mobile
         profile_record.github_url = profile.githubURL
         profile_record.linkedin_url = profile.linkedinURL
         profile_record.twitter_url = profile.twitterURL
         profile_record.behance_url = profile.behanceURL
         profile_record.updated_by = user.id
-        profile_record.updated_at = datetime.now()
+        profile_record.updated_at = datetime.utcnow()
 
         self.db.commit()
         return{
             "message": "Profile updated successfully"
         }
     
-    def delete_achievement(self, profileId: int, token):
-        user = self.user_service.get_user_from_token(token)
+    # def delete_profile(self, profileId: int, token):
+    #     user = self.user_service.get_user_from_token(token)
 
-        if not profileId:
-            raise HTTPException(status_code=404, detail="Please enter the Profile ID")
+    #     if not profileId:
+    #         raise HTTPException(status_code=404, detail="Please enter the Profile ID")
 
-        profile = self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first()
-        if not profile:
-            raise HTTPException(status_code=404, detail="Profile not found")
+    #     profile = self.db.query(Profile).filter(Profile.id == profileId, Profile.user_id == user.id).first()
+    #     if not profile:
+    #         raise HTTPException(status_code=404, detail="Profile not found")
 
-        profile.is_active = False
-        profile.updated_by = user.id
-        profile.updated_at = datetime.now()
+    #     profile.is_active = False
+    #     profile.updated_by = user.id
+    #     profile.updated_at = datetime.now()
 
-        self.db.commit()
-        return{
-            "message": "Profile deleted successfully"
-        }
+    #     self.db.commit()
+    #     return{
+    #         "message": "Profile deleted successfully"
+    #     }
 
 def get_profile_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),

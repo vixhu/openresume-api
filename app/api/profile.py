@@ -18,9 +18,9 @@ def add_profile(profile: ProfileCreate, token: str = Depends(oauth2_scheme), pro
 def update_profile(profile_id, profile: ProfileUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.update_profile(profile_id, profile, token)
 
-@router.delete("/{profile_id}")
-def delete_profile(profile_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.delete_profile(profile_id, token)
+# @router.delete("/{profile_id}")
+# def delete_profile(profile_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+#     return profile_service.delete_profile(profile_id, token)
 
 
 
