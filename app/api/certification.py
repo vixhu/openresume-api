@@ -3,7 +3,7 @@ from app.schemas.certifications import CertificationCreate, CertificationUpdate
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
 
-router = APIRouter(prefix="/certification", tags=["Certifications API"])
+router = APIRouter(prefix="/certifications", tags=["Certifications API"])
 
 
 @router.post("/")
