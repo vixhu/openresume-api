@@ -262,7 +262,7 @@ class AuthService:
         role = self.user_service.get_user_role(user)
 
         access_token = self.token_service.create_access_token(user.id, role)
-        refresh_token = self.token_service.create_refresh_token(user.id, role)
+        # refresh_token = self.token_service.create_refresh_token(user.id, role)
 
         result = {
             "accessToken": access_token,
@@ -279,17 +279,18 @@ class AuthService:
                 "isAdmin": bool(user.is_admin),
             }
         }
+        return result
 
-        response = JSONResponse(content=result)
-        response.set_cookie(
-            key="refresh_token",
-            value=refresh_token,
-            httponly=True,
-            secure=True,     
-            samesite="Strict"
-        )
+        # response = JSONResponse(content=result)
+        # response.set_cookie(
+        #     key="refresh_token",
+        #     value=refresh_token,
+        #     httponly=True,
+        #     secure=True,     
+        #     samesite="Strict"
+        # )
 
-        return response
+        # return response
     
     def check_password_policy(self, password: str):
         return self.validation_serivce.check_password_validity(password)
