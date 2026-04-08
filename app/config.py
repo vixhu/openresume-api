@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     access_secret: str
     temp_secret: str
     refresh_secret: str
+    email_secret: str
     algorithm: str
     access_token_expire_minutes: int
     refresh_token_expire_days: int
