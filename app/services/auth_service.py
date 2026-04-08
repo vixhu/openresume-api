@@ -1,7 +1,9 @@
 import datetime
 from datetime import timedelta, datetime
+import token
 from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
+import jwt
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.config import Settings
@@ -18,6 +20,7 @@ from app.models.summaries import Summary
 from app.schemas.otp_codes import OTPCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate, ResetPasswordRequest
 from app.schemas.users import UserCreate
+from app.services.communication_service import CommunicationService, get_communication_service
 from app.services.otp_service import OTPService, get_otp_service
 from app.services.password_service import PasswordService, get_password_service
 from app.services.token_service import TokenService, get_token_service
@@ -33,7 +36,8 @@ class AuthService:
                  validation_service: ValidationService,
                  password_service: PasswordService,
                  token_service: TokenService,
-                 otp_service: OTPService):
+                 otp_service: OTPService,
+                 communication_service: CommunicationService):
         
         self.db = db
         self.user_service = user_service
@@ -41,6 +45,7 @@ class AuthService:
         self.password_service = password_service
         self.token_service = token_service
         self.otp_service = otp_service
+        self.communication_service = communication_service
 
     async def register_user(self, user_create: UserCreate):
 
@@ -127,7 +132,7 @@ class AuthService:
                 to_date=edu.toDate,
                 cgpa=edu.cgpa,
                 is_active=1,
-                created_at=datetime.datetime.utcnow(),
+                created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             educations.append(education)
@@ -143,7 +148,7 @@ class AuthService:
                 to_date=exp.toDate,
                 location=exp.location,
                 is_active=1,
-                created_at=datetime.datetime.utcnow(),
+                created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             experiences.append(experience)
@@ -158,7 +163,7 @@ class AuthService:
                 from_date=proj.fromDate,
                 to_date=proj.toDate,
                 is_active=1,
-                created_at=datetime.datetime.utcnow(),
+                created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             projects.append(project)
@@ -168,7 +173,7 @@ class AuthService:
             skill = Skill(
                 user_id = new_user.id,
                 skill_name = skill.skillName,
-                created_at = datetime.datetime.utcnow(),
+                created_at = datetime.utcnow(),
                 created_by = new_user.id
             )
             skills.append(skill)
@@ -180,7 +185,7 @@ class AuthService:
                 achievement_name=ach.achievementName,
                 date=ach.date,
                 is_active=1,
-                created_at=datetime.datetime.utcnow(),
+                created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             achievements.append(achievement)
@@ -193,7 +198,7 @@ class AuthService:
                 issued_by=cert.issuedBy,
                 certificate_url=cert.certificateURL,
                 is_active=1,
-                created_at=datetime.datetime.utcnow(),
+                created_at=datetime.utcnow(),
                 created_by=new_user.id
             )
             certifications.append(certification)
@@ -205,7 +210,7 @@ class AuthService:
             linkedin_url=user_create.resume.profiles.linkedinURL,
             twitter_url=user_create.resume.profiles.twitterURL,
             behance_url=user_create.resume.profiles.behanceURL,
-            created_at=datetime.datetime.utcnow(),
+            created_at=datetime.utcnow(),
             created_by=new_user.id
             )
 
@@ -225,8 +230,8 @@ class AuthService:
             self.db.rollback()
             raise HTTPException(status_code=500, detail=str(e))
 
-        subject = "OpenResume - Verify Your Email Address"
-        await self.otp_service.process_otp(OTP_TYPE_EMAIL, new_user, subject=subject)
+        token = self.token_service.create_email_verification_token(email=new_user.email)
+        self.communication_service.send_verification_email(new_user.email, token)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
 
@@ -288,6 +293,26 @@ class AuthService:
     
     def check_password_policy(self, password: str):
         return self.validation_serivce.check_password_validity(password)
+    
+    def verify_email(self, token: str):
+        try:
+            payload = jwt.decode(token, settings.email_secret, algorithms=[settings.ALGORITHM])
+            email = payload.get("sub")
+
+            if not email:
+                raise HTTPException(status_code=400, detail="Invalid token")
+
+            user = self.user_service.get_user_by_email(email)
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
+
+            user.is_verified = True
+            self.db.commit()
+
+            return {"message": "Email verified successfully"}
+
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid or expired token")
 
     def verify_otp_email(self, token, otpCode):
         user = self.user_service.get_user_from_token(token)
@@ -369,7 +394,8 @@ def get_auth_service(
         validation_service: ValidationService = Depends(get_validation_service),
         password_service: PasswordService = Depends(get_password_service),
         token_service: TokenService = Depends(get_token_service),
-        otp_service: OTPService = Depends(get_otp_service)) -> AuthService:
-    return AuthService(db, user_service, validation_service, password_service, token_service, otp_service)
+        otp_service: OTPService = Depends(get_otp_service),
+        communication_service: CommunicationService = Depends(get_communication_service)) -> AuthService:
+    return AuthService(db, user_service, validation_service, password_service, token_service, otp_service, communication_service)
         
 
