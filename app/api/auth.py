@@ -20,8 +20,12 @@ def password_policy_check(password_request: PasswordValidationRequest,
     return auth_service.check_password_policy(password_request.password)
 
 @router.post("/verify-email")
-def verify_otp_email(otp_verification: OTPCreate, auth_service: AuthService = Depends(get_auth_service)):
-    return auth_service.verify_otp_email(otp_verification.token, otp_verification.otpCode)
+def verify_email(token: str, auth_service: AuthService = Depends(get_auth_service)):
+    return auth_service.verify_email(token)
+
+# @router.post("/verify-email")
+# def verify_otp_email(otp_verification: OTPCreate, auth_service: AuthService = Depends(get_auth_service)):
+#     return auth_service.verify_otp_email(otp_verification.token, otp_verification.otpCode)
 
 @router.post("/login")
 def login(user_login: UserLogin, auth_service: AuthService = Depends(get_auth_service)):
