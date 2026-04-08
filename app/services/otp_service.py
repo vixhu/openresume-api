@@ -1,4 +1,6 @@
 import secrets
+
+import jwt
 from app.schemas.otp_codes import OTPResponse
 from app.services.communication_service import CommunicationService, get_communication_service
 from sqlalchemy.orm import Session
@@ -9,6 +11,7 @@ from app.database import get_db
 from app.models.otp_codes import OTPCode
 from app.models.users import User
 from app.schemas.users import UserCreate
+from app.config import settings
 from app.services.user_service import UserService, get_user_service
 
 OTP_EXPIRY_MINUTES = 10
@@ -30,6 +33,11 @@ class OTPService:
     @staticmethod
     def generate_otp() -> str:
         return str(secrets.randbelow(10 ** NO_OF_DIGITS)).zfill(NO_OF_DIGITS)
+    
+    def create_email_token(email: str):
+        expire = datetime.now() + timedelta(hours=1)
+        payload = {"sub": email, "exp": expire}
+        return jwt.encode(payload, settings.email_secret, algorithm=settings.algorithm)
 
 
     async def process_otp(self, otpType: str, user, subject):
@@ -115,6 +123,7 @@ class OTPService:
         
         if not otp.isdigit():
             raise HTTPException(status_code=400, detail="OTP must contain only numbers.")
+        
         
 def get_otp_service(
         db: Session = Depends(get_db),
