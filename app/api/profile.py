@@ -27,6 +27,17 @@ def update_profile(profile_id, profile: ProfileUpdate, token: str = Depends(oaut
 def check_username_availability(username, profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.check_username_availability(username)
 
+@router.get("/university")
+def get_university(search:str, profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.get_university(search)
+
+@router.get("/degree-levels")
+def get_degree_levels(profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.get_degree_levels()
+
+@router.get("/stream")
+def get_stream(degree_level, profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.get_stream(degree_level)
 
 
 
