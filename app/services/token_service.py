@@ -23,6 +23,18 @@ class TokenService:
             raise HTTPException(status_code=401, detail = "Token has expired")
         except JWTError:
             raise HTTPException(status_code=401, detail = "Invalid Token")
+    
+    @staticmethod
+    def create_email_verification_token(email: str):
+        expire = datetime.now() + timedelta(hours=1)
+
+        payload = {
+            "sub": email,     # subject (who)
+            "exp": expire     # expiry
+        }
+
+        token = jwt.encode(payload, settings.email_secret, algorithm=settings.algorithm)
+        return token
         
     @staticmethod
     def verify_temp_token(token: str):
