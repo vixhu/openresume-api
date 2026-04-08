@@ -23,6 +23,7 @@ from app.schemas.experiences import ExperienceCreate, ExperienceUpdate
 from app.schemas.profiles import ProfileCreate, ProfileUpdate
 from app.schemas.projects import ProjectCreate, ProjectUpdate
 from app.schemas.skills import SkillCreate
+from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
 from app.services.validation_service import ValidationService, get_validation_service
 
@@ -30,10 +31,12 @@ from app.services.validation_service import ValidationService, get_validation_se
 class ProfileService:
     def __init__(self, db,
                  user_service: UserService,
-                 validation_service: ValidationService):
+                 validation_service: ValidationService,
+                 token_service: TokenService):
         self.db = db
         self.user_service = user_service
         self.validation_service = validation_service
+        self.token_service = token_service
 
     def view_resume(self, token):
         user = self.user_service.get_user_from_token(token)
@@ -739,6 +742,7 @@ class ProfileService:
 
 def get_profile_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),
-                        validation_service: ValidationService  =Depends(get_validation_service)) -> ProfileService:
-    return ProfileService(db, user_service, validation_service)
+                        validation_service: ValidationService  =Depends(get_validation_service),
+                        token_service: TokenService  =Depends(get_token_service)) -> ProfileService:
+    return ProfileService(db, user_service, validation_service, token_service)
 
