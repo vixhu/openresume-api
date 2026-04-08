@@ -231,7 +231,7 @@ class AuthService:
             raise HTTPException(status_code=500, detail=str(e))
 
         token = self.token_service.create_email_verification_token(email=new_user.email)
-        self.communication_service.send_verification_email(new_user.email, token)
+        await self.communication_service.send_verification_email(new_user.email, new_user.firstname,  token)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
 
@@ -306,7 +306,7 @@ class AuthService:
             if not user:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            user.is_verified = True
+            user.is_email_verified = True
             self.db.commit()
 
             return {"message": "Email verified successfully"}
