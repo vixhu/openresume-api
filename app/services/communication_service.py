@@ -38,6 +38,76 @@ class CommunicationService:
         self.user_service = user_service
         self.logo_path = logo_path
 
+    async def send_verification_email(self,email: str,firstname: str,token: str):
+        try:
+            verify_link = f"http://localhost:5173/verify-email?token={token}"
+
+            html_content = """<!DOCTYPE html>
+    <html>
+    <body style="font-family:Arial, sans-serif; background:#f9fafb; padding:40px;">
+
+    <div style="max-width:420px; margin:auto; background:#ffffff; padding:30px; border-radius:12px; text-align:center;">
+
+        <h1 style="font-size:22px; color:#111827;">OpenResume</h1>
+
+        <p style="font-size:16px; margin-top:10px;">Verify your email</p>
+
+        <p style="font-size:14px; color:#6b7280;">
+        Hi {firstname}, click the button below to activate your account.
+        </p>
+
+        <a href="{verify_link}" 
+        style="
+            display:inline-block;
+            margin-top:20px;
+            padding:12px 24px;
+            background:#111827;
+            color:#ffffff;
+            text-decoration:none;
+            border-radius:8px;
+            font-size:14px;
+            font-weight:500;
+        ">
+        Verify Email
+        </a>
+
+        <p style="font-size:12px; color:#9ca3af; margin-top:20px;">
+        This link expires in 1 hour.
+        </p>
+
+        <p style="font-size:12px; color:#9ca3af;">
+        If you didn’t create this account, you can ignore this email.
+        </p>
+
+    </div>
+
+    </body>
+    </html>
+    """
+
+            # inject dynamic values
+            html_content = html_content.format(
+                firstname=firstname,
+                verify_link=verify_link
+            )
+
+            params: resend.Emails.SendParams = {
+                "from": "OpenResume <resume@vichu.xyz>",
+                "to": [email],
+                "subject": "Verify your email",
+                "html": html_content,
+            }
+
+            response = resend.Emails.send(params)
+            print("RESEND RESPONSE:", response)
+
+            return response
+
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Email sending failed: {str(e)}"
+            )
     
     async def _send_sms_via_email(self, email: str, firstname: str, otpCode: str, subject: str):
         try:
@@ -166,6 +236,8 @@ class CommunicationService:
                 status_code=500,
                 detail=f"Email sending failed: {str(e)}"
             )
+
+
 
 
     # def _send_whatsapp(self,existing_transaction,pdf_url, user):
