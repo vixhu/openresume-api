@@ -12,6 +12,7 @@ from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.summaries import Summary
+from app.models.users import User
 from app.schemas.achievements import AchievementCreate, AchievementUpdate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
 from app.schemas.educations import EducationCreate, EducationUpdate
@@ -122,6 +123,14 @@ class ProfileService:
             "skills": skill_list,
             "educations": education_list,
             "achievements": achievement_list
+        }
+    
+    def check_username_availability(self, username: str):
+        username = self.db.query(User).filter(User.username == username).first()
+        if username:
+            raise HTTPException(status_code=400, detail="Username already taken")
+        return{
+            "message": "Username is available"
         }
     
     def add_summary(self, summary: str, token):
