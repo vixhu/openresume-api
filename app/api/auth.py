@@ -2,6 +2,7 @@ from fastapi import APIRouter, Cookie, Depends, Response
 from app.schemas.logins import UserLogin
 from app.schemas.otp_codes import OTPCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate, ResetPasswordRequest, VerifyTokenRequest
+from app.services import token_service
 from app.services.token_service import oauth2_scheme
 from app.schemas.password_policy_settings import PasswordValidationRequest
 from app.schemas.users import UserCreate
@@ -30,10 +31,6 @@ def verify_email(token: str, auth_service: AuthService = Depends(get_auth_servic
 @router.post("/login")
 def login(user_login: UserLogin, auth_service: AuthService = Depends(get_auth_service)):
     return auth_service.login(user_login.email, user_login.password)
-
-@router.post("/refresh")
-def get_refresh_token(refresh_token: str = Cookie(None), auth_service: AuthService = Depends(get_auth_service)):
-    return auth_service.get_refresh_token(refresh_token)
 
 @router.post("/logout")
 def logout(response: Response):
