@@ -6,12 +6,15 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.achievements import Achievement
 from app.models.certifications import Certification
+from app.models.degree_levels import DegreeLevel
 from app.models.educations import Education
 from app.models.experiences import Experience
 from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
+from app.models.streams import Stream
 from app.models.summaries import Summary
+from app.models.universities import University
 from app.models.users import User
 from app.schemas.achievements import AchievementCreate, AchievementUpdate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
@@ -132,6 +135,63 @@ class ProfileService:
         return{
             "message": "Username is available"
         }
+    
+    def get_university(self, search: str = None):
+        query = self.db.query(University)
+
+        if search:
+            query = query.filter(University.name.ilike(f"{search}%"))
+
+        universities = (
+            query.order_by(University.name.asc())
+            .limit(5)  # optional: limit results for autocomplete
+            .all()
+        )
+
+        return {
+            "universities": [
+                {
+                    "id": u.id,
+                    "name": u.name
+                }
+                for u in universities
+            ]
+        }
+    
+    def get_degree_levels(self):
+        degree_levels = self.db.query(DegreeLevel).all()
+        return {
+            "universities": [
+                {
+                    "id": i.id,
+                    "name": i.level_name
+                }
+                for i in degree_levels
+            ]
+        }
+    
+    def get_stream(self, degree_level):
+        stream = self.db.query(Stream).filter(Stream.degree_level_id == degree_level).all()
+
+        # if stream:
+        #     query = query.filter(University.name.ilike(f"%{stream}%"))
+
+        # stream = (
+        #     query.order_by(Stream.name.asc())
+        #     .limit(5)  # optional: limit results for autocomplete
+        #     .all()
+        # )
+
+        return {
+            "streams": [
+                {
+                    "id": s.id,
+                    "name": s.stream_name
+                }
+                for s in stream
+            ]
+        }
+    
     
     def add_summary(self, summary: str, token):
         user = self.user_service.get_user_from_token(token)
