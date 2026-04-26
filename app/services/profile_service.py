@@ -45,6 +45,7 @@ class ProfileService:
             raise HTTPException(status_code=404, detail="Bio not found")
         
         user_data = {
+            "id": user.id,
             "firstName": user.firstname,
             "lastName": user.lastname,
             "email": user.email
@@ -72,16 +73,25 @@ class ProfileService:
                         (Education.degree_level == "Doctorate", 5),
                         else_=6)).all()
 
-        education_list=[]
+        education_list = []
         for education in educations:
-            university_name = self.db.query(University).filter(University.id == education.university).first().name
-            stream_name = self.db.query(Stream).filter(Stream.id == education.stream).first().stream_name
-            degree_level_name = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first().level_name
+            univ = self.db.query(University).filter(University.id == education.university).first()
+            university_name = univ.name if univ else "Unknown University"
+            
+            stream_obj = self.db.query(Stream).filter(Stream.id == education.stream).first()
+            stream_name = stream_obj.stream_name if stream_obj else "Unknown Stream"
+            
+            d_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
+            degree_level_name = d_level.level_name if d_level else "Unknown Degree Level"
+            
             education_list.append({
                 "id": education.id,
-                "degreeLevel": degree_level_name,
-                "stream": stream_name,
-                "university": university_name,
+                "degreeLevel": education.degree_level,
+                "degreeLevelName": degree_level_name,
+                "stream": education.stream,
+                "streamName": stream_name,
+                "university": education.university,
+                "universityName": university_name,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None
