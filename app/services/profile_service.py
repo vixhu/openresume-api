@@ -54,6 +54,7 @@ class ProfileService:
         experience_list=[]
         for experience in experiences:
             experience_list.append({
+                "id": experience.id,
                 "jobRole": experience.job_role,
                 "company": experience.company,
                 "description": experience.description,
@@ -77,6 +78,7 @@ class ProfileService:
             stream_name = self.db.query(Stream).filter(Stream.id == education.stream).first().stream_name
             degree_level_name = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first().level_name
             education_list.append({
+                "id": education.id,
                 "degreeLevel": degree_level_name,
                 "stream": stream_name,
                 "university": university_name,
@@ -89,6 +91,7 @@ class ProfileService:
         achievement_list=[]
         for achievement in achievements:
             achievement_list.append({
+                "id": achievement.id,
                 "achievementName": achievement.achievement_name,
                 "date": achievement.date
             })
@@ -97,6 +100,7 @@ class ProfileService:
         skill_list=[]
         for skill in skills:
             skill_list.append({
+                "id": skill.id,
                 "skillName": skill.skill_name
             })
 
@@ -104,6 +108,7 @@ class ProfileService:
         project_list=[]
         for project in projects:
             project_list.append({
+                "id": project.id,
                 "projectName": project.project_name,
                 "projectUrl": project.project_url,
                 "description": project.description,
@@ -115,6 +120,7 @@ class ProfileService:
         certification_list=[]
         for certification in certifications:
             certification_list.append({
+                "id": certification.id,
                 "courseName": certification.course_name,
                 "issuedBy": certification.issued_by,
                 "certificateUrl": certification.certificate_url
@@ -122,6 +128,7 @@ class ProfileService:
 
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
         profile_list = {
+            "id": profiles.id if profiles else None,
             "mobile" : profiles.mobile if profiles else None,
             "githubURL" : profiles.github_url if profiles else None,
             "linkedinURL" : profiles.linkedin_url if profiles else None,
@@ -133,13 +140,17 @@ class ProfileService:
 
         return{
             "user": user_data,
-            "summary": summary.summary,
+            "summary": {
+                "id": summary.id,
+                "summary": summary.summary
+            },
             "experiences": experience_list,
             "projects": project_list,
             "profiles": profile_list,
             "skills": skill_list,
             "educations": education_list,
-            "achievements": achievement_list
+            "achievements": achievement_list,
+            "certifications": certification_list
         }
     
     def check_username_availability(self, username: str):
