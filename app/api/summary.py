@@ -10,5 +10,5 @@ def add_summary(summary, token: str = Depends(oauth2_scheme), profile_service: P
     return profile_service.add_summary(summary, token)
 
 @router.put("/{summary_id}")
-def add_summary(summary_id, summary, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+def update_summary(summary_id, summary, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.update_summary(summary_id, summary, token)
