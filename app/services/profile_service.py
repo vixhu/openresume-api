@@ -73,10 +73,13 @@ class ProfileService:
 
         education_list=[]
         for education in educations:
+            university_name = self.db.query(University).filter(University.id == education.university).first().name
+            stream_name = self.db.query(Stream).filter(Stream.id == education.stream).first().stream_name
+            degree_level_name = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first().level_name
             education_list.append({
-                "degreeLevel": education.degree_level,
-                "stream": education.stream,
-                "university": education.university,
+                "degreeLevel": degree_level_name,
+                "stream": stream_name,
+                "university": university_name,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None
