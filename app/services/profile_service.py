@@ -118,14 +118,22 @@ class ProfileService:
             })
 
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
+        profile_list = {
+            "mobile" : profiles.mobile if profiles else None,
+            "githubURL" : profiles.github_url if profiles else None,
+            "linkedinURL" : profiles.linkedin_url if profiles else None,
+            "twitterURL" : profiles.twitter_url if profiles else None,
+            "behanceURL" : profiles.behance_url if profiles else None
+        }
+        
         
 
         return{
             "user": user_data,
-            "summary": summary,
+            "summary": summary.summary,
             "experiences": experience_list,
             "projects": project_list,
-            "profiles": profiles,
+            "profiles": profile_list,
             "skills": skill_list,
             "educations": education_list,
             "achievements": achievement_list
@@ -147,7 +155,7 @@ class ProfileService:
 
         universities = (
             query.order_by(University.name.asc())
-            .limit(5)  # optional: limit results for autocomplete
+            .limit(5)  
             .all()
         )
 
