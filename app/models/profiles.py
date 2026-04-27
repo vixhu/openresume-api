@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime, Boolean
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -15,6 +15,7 @@ class Profile(Base):
     linkedin_url = Column(String(100), nullable=True)
     twitter_url = Column(String(100), nullable=True)
     behance_url = Column(String(100), nullable=True)
+
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)
