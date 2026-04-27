@@ -18,6 +18,10 @@ def add_profile(profile: ProfileCreate, token: str = Depends(oauth2_scheme), pro
 def update_profile(profile_id, profile: ProfileUpdate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.update_profile(profile_id, profile, token)
 
+@router.post("/toggle-visibility")
+def toggle_visibility(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.toggle_visibility(token)
+
 
 # @router.delete("/{profile_id}")
 # def delete_profile(profile_id: int, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
@@ -26,6 +30,10 @@ def update_profile(profile_id, profile: ProfileUpdate, token: str = Depends(oaut
 @router.get("/check-username-availability")
 def check_username_availability(username, profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.check_username_availability(username)
+
+@router.get("/public/{username}")
+def get_public_resume(username: str, profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.get_public_resume(username)
 
 @router.get("/university")
 def get_university(search:str, profile_service: ProfileService = Depends(get_profile_service)):
