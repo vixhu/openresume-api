@@ -48,7 +48,8 @@ class ProfileService:
             "id": user.id,
             "firstName": user.firstname,
             "lastName": user.lastname,
-            "email": user.email
+            "email": user.email,
+            "gender": user.gender
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
@@ -797,7 +798,8 @@ class ProfileService:
         user_data = {
             "firstName": user.firstname,
             "lastName": user.lastname,
-            "username": user.username
+            "username": user.username,
+            "gender": user.gender
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
