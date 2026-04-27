@@ -252,10 +252,9 @@ class ValidationService:
             raise HTTPException(status_code=400, detail="Certification already exists")
         
     def validate_profile(self, mobile, githubURL, linkedinURL, twitterURL, behanceURL):
-        if not mobile.isdigit():
-            raise HTTPException(status_code=400, detail="Mobile number must contain only digits")
-
         if mobile:
+            if not mobile.isdigit():
+                raise HTTPException(status_code=400, detail="Mobile number must contain only digits")
             if len(mobile) > mobileNumberLimit:
                 raise HTTPException(status_code=400, detail="Mobile number character limit exceeded")
         if githubURL:
