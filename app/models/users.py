@@ -15,6 +15,7 @@ class User(Base):
 
     is_email_verified = Column(Integer, nullable=False, default=0)
     is_page_active = Column(Integer, nullable=False, default=0)
+    template_id = Column(Integer, nullable=False, default=1)
     is_active = Column(Integer, nullable=False, default=1)
     is_admin = Column(Integer, nullable=False, default=0)
 
