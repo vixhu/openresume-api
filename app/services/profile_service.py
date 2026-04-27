@@ -148,6 +148,7 @@ class ProfileService:
 
         return{
             "user": user_data,
+            "templateId": user.template_id,
             "summary": {
                 "id": summary.id,
                 "summary": summary.summary
@@ -859,6 +860,7 @@ class ProfileService:
 
         return {
             "user": user_data,
+            "templateId": user.template_id,
             "summary": {"summary": summary.summary if summary else ""},
             "experiences": experience_list,
             "projects": project_list,
