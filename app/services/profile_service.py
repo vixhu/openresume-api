@@ -49,7 +49,8 @@ class ProfileService:
             "firstName": user.firstname,
             "lastName": user.lastname,
             "email": user.email,
-            "gender": user.gender
+            "gender": user.gender,
+            "username": user.username
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
