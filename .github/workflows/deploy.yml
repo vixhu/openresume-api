@@ -33,7 +33,8 @@ jobs:
             source venv/bin/activate
 
             echo "📦 Installing dependencies..."
-            pip install -r requirements.txt
+            pip install --upgrade pip setuptools wheel
+            pip install --prefer-binary -r requirements.txt
 
             echo "🔄 Restarting FastAPI..."
             sudo systemctl restart fastapi
