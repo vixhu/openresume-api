@@ -1,45 +1,35 @@
-name: Deploy FastAPI to EC2
+script: |
+  set -e
 
-on:
-  push:
-    branches: [main]
+  echo "🚀 Starting deployment..."
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  cd ~/openresume-api
 
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            set -e
+  echo "📦 Resetting repo..."
+  git fetch origin
+  git reset --hard origin/main
 
-            echo "🚀 Starting deployment..."
+  echo "📂 Current commit:"
+  git log -1
 
-            cd ~/openresume-api
+  echo "🐍 Activating venv..."
+  source venv/bin/activate
 
-            echo "📦 Resetting repo..."
-            git fetch origin
-            git reset --hard origin/main
+  echo "📦 Installing dependencies..."
 
-            echo "📂 Current commit:"
-            git log -1
+  # 1. Upgrade tooling
+  pip install --upgrade pip setuptools wheel
 
-            echo "🐍 Activating venv..."
-            source venv/bin/activate
+  # 2. Install numpy FIRST as wheel (force)
+  pip install numpy==1.26.4 --only-binary=:all:
 
-            echo "📦 Installing dependencies..."
-            pip install --upgrade pip setuptools wheel
-            pip install --prefer-binary -r requirements.txt
+  # 3. Install rest WITHOUT rebuilding numpy
+  pip install -r requirements.txt --no-deps
 
-            echo "🔄 Restarting FastAPI..."
-            sudo systemctl restart fastapi
+  echo "🔄 Restarting FastAPI..."
+  sudo systemctl restart fastapi
 
-            echo "✅ Checking service status..."
-            sudo systemctl status fastapi --no-pager
+  echo "✅ Checking service status..."
+  sudo systemctl status fastapi --no-pager
 
-            echo "🎉 Deployment complete!"
+  echo "🎉 Deployment complete!"
