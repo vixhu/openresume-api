@@ -1,35 +1,58 @@
-script: |
-  set -e
+name: Deploy FastAPI to EC2
 
-  echo "🚀 Starting deployment..."
+on:
+  push:
+    branches: [main]
 
-  cd ~/openresume-api
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
 
-  echo "📦 Resetting repo..."
-  git fetch origin
-  git reset --hard origin/main
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
 
-  echo "📂 Current commit:"
-  git log -1
+            echo "🚀 Starting deployment..."
 
-  echo "🐍 Activating venv..."
-  source venv/bin/activate
+            cd ~/openresume-api
 
-  echo "📦 Installing dependencies..."
+            echo "📦 Resetting repo..."
+            git fetch origin
+            git reset --hard origin/main
 
-  # 1. Upgrade tooling
-  pip install --upgrade pip setuptools wheel
+            echo "📂 Current commit:"
+            git log -1
 
-  # 2. Install numpy FIRST as wheel (force)
-  pip install numpy==1.26.4 --only-binary=:all:
+            echo "🐍 Activating venv..."
+            source venv/bin/activate
 
-  # 3. Install rest WITHOUT rebuilding numpy
-  pip install -r requirements.txt --no-deps
+            echo "📦 Installing dependencies..."
 
-  echo "🔄 Restarting FastAPI..."
-  sudo systemctl restart fastapi
+            # Upgrade tooling
+            pip install --upgrade pip setuptools wheel
 
-  echo "✅ Checking service status..."
-  sudo systemctl status fastapi --no-pager
+            # Force install numpy as prebuilt wheel (no compilation)
+            pip install numpy==1.26.4 --only-binary=:all:
 
-  echo "🎉 Deployment complete!"
+            # Install rest WITHOUT reinstalling numpy
+            pip install -r requirements.txt --no-deps
+
+            echo "🔄 Restarting FastAPI..."
+            sudo systemctl restart fastapi
+
+            echo "⏳ Waiting for service..."
+            sleep 3
+
+            echo "✅ Checking service status..."
+            sudo systemctl status fastapi --no-pager
+
+            echo "🌐 Testing local endpoint..."
+            curl -s http://127.0.0.1:8000/docs || true
+
+            echo "🎉 Deployment complete!"
