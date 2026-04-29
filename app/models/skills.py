@@ -10,6 +10,7 @@ class Skill(Base):
     user_id = Column(Integer, nullable=False)
 
     skill_name = Column(String(50), nullable=False)
+    is_public = Column(Integer, nullable=False, default=1)
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)

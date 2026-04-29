@@ -19,6 +19,7 @@ class Education(Base):
     cgpa = Column(DECIMAL(4, 2), nullable=True)
 
     is_active = Column(Boolean, nullable=False, default=True)
+    is_public = Column(Integer, nullable=False, default=1)
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)

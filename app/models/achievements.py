@@ -13,6 +13,7 @@ class Achievement(Base):
     date = Column(Date, nullable=False)
 
     is_active = Column(Boolean, nullable=False, default=True)
+    is_public = Column(Integer, nullable=False, default=1)
 
     created_at = Column(DateTime, nullable=False, default=func.now())
     created_by = Column(Integer, nullable=False)
