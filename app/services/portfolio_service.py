@@ -12,6 +12,7 @@ from app.models.projects import Project
 from app.models.skills import Skill
 from app.models.streams import Stream
 from app.models.summaries import Summary
+from app.models.templates import Template
 from app.models.universities import University
 from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
@@ -152,6 +153,25 @@ class PortfolioService:
             "educations": education_list,
             "achievements": achievement_list,
             "certifications": certification_list
+        }
+    
+
+    def view_templates(self, token):
+        self.user_service.get_user_from_token(token)
+
+        templates = self.db.query(Template).filter(Template.is_active == True).all()
+
+        return {
+            "data": [
+                {
+                    "id": t.id,
+                    "name": t.name,
+                    "preview_image": t.preview_image,
+                    "template_path": t.template_path,
+                    "created_at": t.created_at
+                }
+                for t in templates
+            ]
         }
     
     
