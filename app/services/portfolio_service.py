@@ -160,6 +160,206 @@ class PortfolioService:
             "achievements": achievement_list,
             "certifications": certification_list
         }
+
+    def view_portfolio_items(self, token):
+        user = self.user_service.get_user_from_token(token)
+
+        summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
+        profile = self.db.query(Profile).filter(Profile.user_id == user.id).first()
+
+        experiences = self.db.query(Experience).filter(
+            Experience.user_id == user.id,
+            Experience.is_active == True
+        ).order_by(asc(Experience.from_date)).all()
+
+        educations = self.db.query(Education).filter(
+            Education.user_id == user.id,
+            Education.is_active == True
+        ).order_by(
+            case(
+                (Education.degree_level == 1, 1),
+                (Education.degree_level == 2, 2),
+                (Education.degree_level == 3, 3),
+                (Education.degree_level == 4, 4),
+                (Education.degree_level == 5, 5),
+                else_=6
+            )
+        ).all()
+
+        projects = self.db.query(Project).filter(
+            Project.user_id == user.id,
+            Project.is_active == True
+        ).order_by(asc(Project.from_date)).all()
+
+        skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name)).all()
+
+        achievements = self.db.query(Achievement).filter(
+            Achievement.user_id == user.id,
+            Achievement.is_active == True
+        ).order_by(desc(Achievement.date)).all()
+
+        certifications = self.db.query(Certification).filter(
+            Certification.user_id == user.id,
+            Certification.is_active == True
+        ).order_by(asc(Certification.course_name)).all()
+
+        def format_date_range(from_date, to_date):
+            if from_date and to_date:
+                return f"{from_date} to {to_date}"
+            if from_date:
+                return str(from_date)
+            return ""
+
+        education_records = []
+        for education in educations:
+            university = self.db.query(University).filter(University.id == education.university).first()
+            stream = self.db.query(Stream).filter(Stream.id == education.stream).first()
+            degree_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
+
+            title_parts = [
+                degree_level.level_name if degree_level else "Unknown Degree",
+                stream.stream_name if stream else "Unknown Stream",
+                university.name if university else "Unknown University"
+            ]
+
+            description_parts = [format_date_range(education.from_date, education.to_date)]
+            if education.cgpa is not None:
+                description_parts.append(f"CGPA: {education.cgpa}")
+
+            education_records.append({
+                "id": education.id,
+                "title": " - ".join(title_parts),
+                "description": "; ".join([part for part in description_parts if part])
+            })
+
+        categories = [
+            {
+                "id": 1,
+                "category_name": "Summary",
+                "subsections": [
+                    {
+                        "id": summary.id,
+                        "title": "Professional Summary",
+                        "description": summary.summary
+                    }
+                ] if summary else []
+            },
+            {
+                "id": 2,
+                "category_name": "Profile",
+                "subsections": [
+                    {
+                        "id": profile.id,
+                        "title": "Contact Details",
+                        "description": ", ".join(
+                            [
+                                value for value in [
+                                    f"Mobile: {profile.mobile}" if profile.mobile else None,
+                                    f"GitHub: {profile.github_url}" if profile.github_url else None,
+                                    f"LinkedIn: {profile.linkedin_url}" if profile.linkedin_url else None,
+                                    f"Twitter: {profile.twitter_url}" if profile.twitter_url else None,
+                                    f"Behance: {profile.behance_url}" if profile.behance_url else None,
+                                ]
+                                if value
+                            ]
+                        )
+                    }
+                ] if profile else []
+            },
+            {
+                "id": 3,
+                "category_name": "Experience",
+                "subsections": [
+                    {
+                        "id": experience.id,
+                        "title": f"{experience.job_role} at {experience.company}",
+                        "description": "; ".join(
+                            [
+                                value for value in [
+                                    experience.description,
+                                    format_date_range(experience.from_date, experience.to_date),
+                                    experience.location
+                                ]
+                                if value
+                            ]
+                        )
+                    }
+                    for experience in experiences
+                ]
+            },
+            {
+                "id": 4,
+                "category_name": "Education",
+                "subsections": education_records
+            },
+            {
+                "id": 5,
+                "category_name": "Projects",
+                "subsections": [
+                    {
+                        "id": project.id,
+                        "title": project.project_name,
+                        "description": "; ".join(
+                            [
+                                value for value in [
+                                    project.description,
+                                    format_date_range(project.from_date, project.to_date),
+                                    project.project_url
+                                ]
+                                if value
+                            ]
+                        )
+                    }
+                    for project in projects
+                ]
+            },
+            {
+                "id": 6,
+                "category_name": "Skills",
+                "subsections": [
+                    {
+                        "id": skill.id,
+                        "title": skill.skill_name,
+                        "description": ""
+                    }
+                    for skill in skills
+                ]
+            },
+            {
+                "id": 7,
+                "category_name": "Achievements",
+                "subsections": [
+                    {
+                        "id": achievement.id,
+                        "title": achievement.achievement_name,
+                        "description": str(achievement.date)
+                    }
+                    for achievement in achievements
+                ]
+            },
+            {
+                "id": 8,
+                "category_name": "Certifications",
+                "subsections": [
+                    {
+                        "id": certification.id,
+                        "title": certification.course_name,
+                        "description": "; ".join(
+                            [
+                                value for value in [
+                                    certification.issued_by,
+                                    certification.certificate_url
+                                ]
+                                if value
+                            ]
+                        )
+                    }
+                    for certification in certifications
+                ]
+            }
+        ]
+
+        return categories
     
 
     def view_templates(self, token):
