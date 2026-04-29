@@ -50,7 +50,7 @@ origins = [
     "http://localhost:5173",  # React/Vite Dev
     "http://localhost:3000",  # React Dev
     "http://localhost:8000",  # Backend Local
-    "https://yourdomain.com"  # Production Frontend
+    "https://beta.openresume.pro"  # Production Frontend
 ]
 
 app.add_middleware(
