@@ -4,10 +4,13 @@ from app.services.token_service import oauth2_scheme
 
 router = APIRouter(prefix="/portfolio", tags=["Portfolio API"])
 
-@router.get("/")
+@router.get("/portfolio")
 def view_portfolio(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
     return portfolio_service.view_portfolio(token)
 
+@router.get("/templates")
+def view_templates(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
+    return portfolio_service.view_templates(token)
 
 
 
