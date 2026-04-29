@@ -33,12 +33,26 @@ jobs:
             source venv/bin/activate
 
             echo "📦 Installing dependencies..."
-            pip install -r requirements.txt
+
+            # Upgrade tooling
+            pip install --upgrade pip setuptools wheel
+
+            # Force install numpy as prebuilt wheel (no compilation)
+            pip install numpy==1.26.4 --only-binary=:all:
+
+            # Install rest WITHOUT reinstalling numpy
+            pip install -r requirements.txt --no-deps
 
             echo "🔄 Restarting FastAPI..."
             sudo systemctl restart fastapi
 
+            echo "⏳ Waiting for service..."
+            sleep 3
+
             echo "✅ Checking service status..."
             sudo systemctl status fastapi --no-pager
+
+            echo "🌐 Testing local endpoint..."
+            curl -s http://127.0.0.1:8000/docs || true
 
             echo "🎉 Deployment complete!"
