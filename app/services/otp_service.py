@@ -87,7 +87,7 @@ class OTPService:
         if otpType == OTP_TYPE_EMAIL:
             user.is_email_verified = True
             
-        self.invalidate_unused_otp(otpType, User.id)
+        self.invalidate_unused_otp(otpType, user.id)
         self.db.commit()
         return OTPResponse(
             message=f"{otpType} verified successfully",

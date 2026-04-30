@@ -7,6 +7,10 @@ class OTPTypeEnum(str, Enum):
 
 class OTPCreate(BaseModel):
     token: str
+
+class OTPVerifyCreate(BaseModel):
+    token: str
+    otpCode: str
     
 class OTPResponse(BaseModel):
     message: str

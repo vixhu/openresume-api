@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Cookie, Depends, Response
 from app.schemas.logins import UserLogin
-from app.schemas.otp_codes import OTPCreate
+from app.schemas.otp_codes import OTPCreate, OTPVerifyCreate
 from app.schemas.password_reset_tokens import PasswordResetTokenCreate, ResetPasswordRequest, VerifyTokenRequest
 from app.services import token_service
 from app.services.token_service import oauth2_scheme
@@ -23,9 +23,9 @@ def password_policy_check(password_request: PasswordValidationRequest,
 def verify_email(token: str, auth_service: AuthService = Depends(get_auth_service)):
     return auth_service.verify_email(token)
 
-# @router.post("/verify-email")
-# def verify_otp_email(otp_verification: OTPCreate, auth_service: AuthService = Depends(get_auth_service)):
-#     return auth_service.verify_otp_email(otp_verification.token, otp_verification.otpCode)
+@router.post("/verify-email-otp")
+def verify_otp_email(otp_verification: OTPVerifyCreate, auth_service: AuthService = Depends(get_auth_service)):
+    return auth_service.verify_otp_email(otp_verification.token, otp_verification.otpCode)
 
 @router.post("/login")
 def login(user_login: UserLogin, auth_service: AuthService = Depends(get_auth_service)):

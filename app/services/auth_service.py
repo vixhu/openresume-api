@@ -378,7 +378,12 @@ class AuthService:
         user = self.user_service.get_user_from_token(token)
         self.otp_service.check_otp_validity(otpCode)
 
-        return self.otp_service.verify_otp(OTP_TYPE_EMAIL, user, otpCode)
+        result = self.otp_service.verify_otp(OTP_TYPE_EMAIL, user, otpCode)
+        
+        return {
+            "message": "Email verified successfully",
+            "nextAction": "Please go to login"
+        }
     
     async def forgot_password(self, email):
         user = self.user_service.get_user_by_email(email)
