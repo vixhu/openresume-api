@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 
 from fastapi import Depends, HTTPException
 from sqlalchemy import asc, case, desc
