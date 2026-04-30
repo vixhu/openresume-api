@@ -367,7 +367,9 @@ class AuthService:
             user.is_email_verified = True
             self.db.commit()
 
-            return {"message": "Email verified successfully"}
+            return {
+                "message": "Email verified successfully"
+            }
 
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid or expired token")
