@@ -89,9 +89,12 @@ class ProfileService:
             
             education_list.append({
                 "id": education.id,
-                "degreeLevel": degree_level_name,
-                "stream": stream_name,
-                "university": university_name,
+                "degreeLevel": education.degree_level,
+                "degreeLevelName": degree_level_name,
+                "stream": education.stream,
+                "streamName": stream_name,
+                "university": education.university,
+                "universityName": university_name,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
@@ -180,7 +183,7 @@ class ProfileService:
         query = self.db.query(University)
 
         if search:
-            query = query.filter(University.name.ilike(f"{search}%"))
+            query = query.filter(University.name.ilike(f"%{search}%"))
 
         universities = (
             query.order_by(University.name.asc())
