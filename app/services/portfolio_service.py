@@ -57,7 +57,7 @@ class PortfolioService:
                 "fromDate": experience.from_date,
                 "toDate": experience.to_date if experience.to_date else None,
                 "location": experience.location if experience.location else None,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         educations = self.db.query(Education).filter(Education.user_id == user.id,Education.is_active == True).order_by(
@@ -88,7 +88,7 @@ class PortfolioService:
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         achievements = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True).order_by(desc(Achievement.date)).all()
@@ -98,7 +98,7 @@ class PortfolioService:
                 "id": achievement.id,
                 "achievementName": achievement.achievement_name,
                 "date": achievement.date,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name))
@@ -107,7 +107,7 @@ class PortfolioService:
             skill_list.append({
                 "id": skill.id,
                 "skillName": skill.skill_name,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(asc(Project.from_date)).all()
@@ -120,7 +120,7 @@ class PortfolioService:
                 "description": project.description,
                 "fromDate": project.from_date,
                 "toDate": project.to_date if project.to_date else None,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         certifications = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True).order_by(asc(Certification.course_name)).all()
@@ -131,7 +131,7 @@ class PortfolioService:
                 "courseName": certification.course_name,
                 "issuedBy": certification.issued_by,
                 "certificateUrl": certification.certificate_url,
-                "is_public": experience.is_public
+                "isPublic": experience.is_public
             })
 
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
@@ -232,7 +232,7 @@ class PortfolioService:
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa is not None else None,
-                "is_public": bool(education.is_public)
+                "isPublic": bool(education.is_public)
             })
 
         experience_records = [
@@ -244,7 +244,7 @@ class PortfolioService:
                 "fromDate": experience.from_date,
                 "toDate": experience.to_date if experience.to_date else None,
                 "location": experience.location if experience.location else None,
-                "is_public": bool(experience.is_public)
+                "isPublic": bool(experience.is_public)
             }
             for experience in experiences
         ]
@@ -257,7 +257,7 @@ class PortfolioService:
                 "description": project.description,
                 "fromDate": project.from_date,
                 "toDate": project.to_date if project.to_date else None,
-                "is_public": bool(project.is_public)
+                "isPublic": bool(project.is_public)
             }
             for project in projects
         ]
@@ -266,7 +266,7 @@ class PortfolioService:
             {
                 "id": skill.id,
                 "skillName": skill.skill_name,
-                "is_public": bool(skill.is_public)
+                "isPublic": bool(skill.is_public)
             }
             for skill in skills
         ]
@@ -276,7 +276,7 @@ class PortfolioService:
                 "id": achievement.id,
                 "achievementName": achievement.achievement_name,
                 "date": achievement.date,
-                "is_public": bool(achievement.is_public)
+                "isPublic": bool(achievement.is_public)
             }
             for achievement in achievements
         ]
@@ -287,7 +287,7 @@ class PortfolioService:
                 "courseName": certification.course_name,
                 "issuedBy": certification.issued_by,
                 "certificateUrl": certification.certificate_url,
-                "is_public": bool(certification.is_public)
+                "isPublic": bool(certification.is_public)
             }
             for certification in certifications
         ]
