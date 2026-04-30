@@ -40,7 +40,7 @@ class CommunicationService:
 
     async def send_verification_email(self,email: str,firstname: str,token: str):
         try:
-            verify_link = f"http://localhost:5173/verify-email?token={token}"
+            verify_link = f"https://beta.openresume.pro/verify-email?token={token}"
 
             html_content = """<!DOCTYPE html>
     <html>
