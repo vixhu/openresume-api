@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends
 from app.services.portfolio_service import PortfolioService, get_portfolio_service
+from app.services.profile_service import ProfileService, get_profile_service
 from app.services.token_service import oauth2_scheme
+from app.schemas.visibility import ToggleVisibilityRequest
 
 router = APIRouter(prefix="/portfolio", tags=["Portfolio API"])
 
@@ -11,6 +13,14 @@ def view_portfolio_items(token: str = Depends(oauth2_scheme), portfolio_service:
 @router.get("/templates")
 def view_templates(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
     return portfolio_service.view_templates(token)
+
+@router.patch("/toggle-visibility")
+def toggle_item_visibility(
+    request: ToggleVisibilityRequest,
+    token: str = Depends(oauth2_scheme),
+    profile_service: ProfileService = Depends(get_profile_service)
+):
+    return profile_service.toggle_item_visibility(token, request.section, request.itemId, request.isPublic)
 
 
 
