@@ -1,3 +1,5 @@
+import datetime
+
 from fastapi import Depends, HTTPException
 from sqlalchemy import asc, case, desc
 from sqlalchemy.orm import Session
@@ -203,12 +205,18 @@ class PortfolioService:
             Certification.is_active == True
         ).order_by(asc(Certification.course_name)).all()
 
-        def format_date_range(from_date, to_date):
-            if from_date and to_date:
-                return f"{from_date} to {to_date}"
-            if from_date:
-                return str(from_date)
-            return ""
+        def format_contact_details(profile):
+            if not profile:
+                return ""
+
+            parts = [
+                f"Mobile: {profile.mobile}" if profile.mobile else None,
+                f"GitHub: {profile.github_url}" if profile.github_url else None,
+                f"LinkedIn: {profile.linkedin_url}" if profile.linkedin_url else None,
+                f"Twitter: {profile.twitter_url}" if profile.twitter_url else None,
+                f"Behance: {profile.behance_url}" if profile.behance_url else None,
+            ]
+            return ", ".join([part for part in parts if part])
 
         education_records = []
         for education in educations:
@@ -216,21 +224,73 @@ class PortfolioService:
             stream = self.db.query(Stream).filter(Stream.id == education.stream).first()
             degree_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
 
-            title_parts = [
-                degree_level.level_name if degree_level else "Unknown Degree",
-                stream.stream_name if stream else "Unknown Stream",
-                university.name if university else "Unknown University"
-            ]
-
-            description_parts = [format_date_range(education.from_date, education.to_date)]
-            if education.cgpa is not None:
-                description_parts.append(f"CGPA: {education.cgpa}")
-
             education_records.append({
                 "id": education.id,
-                "title": " - ".join(title_parts),
-                "description": "; ".join([part for part in description_parts if part])
+                "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
+                "stream": stream.stream_name if stream else "Unknown Stream",
+                "university": university.name if university else "Unknown University",
+                "fromDate": education.from_date,
+                "toDate": education.to_date if education.to_date else None,
+                "cgpa": education.cgpa if education.cgpa is not None else None,
+                "is_public": bool(education.is_public)
             })
+
+        experience_records = [
+            {
+                "id": experience.id,
+                "jobRole": experience.job_role,
+                "company": experience.company,
+                "description": experience.description,
+                "fromDate": experience.from_date,
+                "toDate": experience.to_date if experience.to_date else None,
+                "location": experience.location if experience.location else None,
+                "is_public": bool(experience.is_public)
+            }
+            for experience in experiences
+        ]
+
+        project_records = [
+            {
+                "id": project.id,
+                "projectName": project.project_name,
+                "projectUrl": project.project_url,
+                "description": project.description,
+                "fromDate": project.from_date,
+                "toDate": project.to_date if project.to_date else None,
+                "is_public": bool(project.is_public)
+            }
+            for project in projects
+        ]
+
+        skill_records = [
+            {
+                "id": skill.id,
+                "skillName": skill.skill_name,
+                "is_public": bool(skill.is_public)
+            }
+            for skill in skills
+        ]
+
+        achievement_records = [
+            {
+                "id": achievement.id,
+                "achievementName": achievement.achievement_name,
+                "date": achievement.date,
+                "is_public": bool(achievement.is_public)
+            }
+            for achievement in achievements
+        ]
+
+        certification_records = [
+            {
+                "id": certification.id,
+                "courseName": certification.course_name,
+                "issuedBy": certification.issued_by,
+                "certificateUrl": certification.certificate_url,
+                "is_public": bool(certification.is_public)
+            }
+            for certification in certifications
+        ]
 
         categories = [
             {
@@ -239,123 +299,54 @@ class PortfolioService:
                 "subsections": [
                     {
                         "id": summary.id,
-                        "title": "Professional Summary",
-                        "description": summary.summary
+                        "summary": summary.summary
                     }
                 ] if summary else []
             },
             {
                 "id": 2,
+                "category_name": "Experience",
+                "subsections": experience_records
+            },
+            {
+                "id": 3,
+                "category_name": "Projects",
+                "subsections": project_records
+            },
+            {
+                "id": 4,
                 "category_name": "Profile",
                 "subsections": [
                     {
                         "id": profile.id,
-                        "title": "Contact Details",
-                        "description": ", ".join(
-                            [
-                                value for value in [
-                                    f"Mobile: {profile.mobile}" if profile.mobile else None,
-                                    f"GitHub: {profile.github_url}" if profile.github_url else None,
-                                    f"LinkedIn: {profile.linkedin_url}" if profile.linkedin_url else None,
-                                    f"Twitter: {profile.twitter_url}" if profile.twitter_url else None,
-                                    f"Behance: {profile.behance_url}" if profile.behance_url else None,
-                                ]
-                                if value
-                            ]
-                        )
+                        "mobile": profile.mobile,
+                        "githubURL": profile.github_url,
+                        "linkedinURL": profile.linkedin_url,
+                        "twitterURL": profile.twitter_url,
+                        "behanceURL": profile.behance_url,
+                        "description": format_contact_details(profile)
                     }
                 ] if profile else []
             },
             {
-                "id": 3,
-                "category_name": "Experience",
-                "subsections": [
-                    {
-                        "id": experience.id,
-                        "title": f"{experience.job_role} at {experience.company}",
-                        "description": "; ".join(
-                            [
-                                value for value in [
-                                    experience.description,
-                                    format_date_range(experience.from_date, experience.to_date),
-                                    experience.location
-                                ]
-                                if value
-                            ]
-                        )
-                    }
-                    for experience in experiences
-                ]
+                "id": 5,
+                "category_name": "Skills",
+                "subsections": skill_records
             },
             {
-                "id": 4,
+                "id": 6,
                 "category_name": "Education",
                 "subsections": education_records
             },
             {
-                "id": 5,
-                "category_name": "Projects",
-                "subsections": [
-                    {
-                        "id": project.id,
-                        "title": project.project_name,
-                        "description": "; ".join(
-                            [
-                                value for value in [
-                                    project.description,
-                                    format_date_range(project.from_date, project.to_date),
-                                    project.project_url
-                                ]
-                                if value
-                            ]
-                        )
-                    }
-                    for project in projects
-                ]
-            },
-            {
-                "id": 6,
-                "category_name": "Skills",
-                "subsections": [
-                    {
-                        "id": skill.id,
-                        "title": skill.skill_name,
-                        "description": ""
-                    }
-                    for skill in skills
-                ]
-            },
-            {
                 "id": 7,
                 "category_name": "Achievements",
-                "subsections": [
-                    {
-                        "id": achievement.id,
-                        "title": achievement.achievement_name,
-                        "description": str(achievement.date)
-                    }
-                    for achievement in achievements
-                ]
+                "subsections": achievement_records
             },
             {
                 "id": 8,
                 "category_name": "Certifications",
-                "subsections": [
-                    {
-                        "id": certification.id,
-                        "title": certification.course_name,
-                        "description": "; ".join(
-                            [
-                                value for value in [
-                                    certification.issued_by,
-                                    certification.certificate_url
-                                ]
-                                if value
-                            ]
-                        )
-                    }
-                    for certification in certifications
-                ]
+                "subsections": certification_records
             }
         ]
 
@@ -380,6 +371,38 @@ class PortfolioService:
             ]
         }
     
+    def toggle_item_visibility(self, token, section: str, item_id: int, is_public: bool):
+        user = self.user_service.get_user_from_token(token)
+        
+        model_map = {
+            "projects": Project,
+            "skills": Skill,
+            "experiences": Experience,
+            "educations": Education,
+            "achievements": Achievement,
+            "certifications": Certification,
+        }
+        
+        model = model_map.get(section)
+        if not model:
+            raise HTTPException(status_code=400, detail="Invalid section")
+        
+        item = self.db.query(model).filter(model.id == item_id, model.user_id == user.id).first()
+        
+        if not item:
+            raise HTTPException(status_code=404, detail=f"{section.capitalize()} item not found")
+        
+        item.is_public = 1 if is_public else 0
+        item.updated_by = user.id
+        item.updated_at = datetime.utcnow()
+        
+        self.db.commit()
+        
+        return {
+            "section": section,
+            "itemId": item_id,
+            "isPublic": is_public
+        }
     
 
 def get_portfolio_service(db : Session = Depends(get_db),
