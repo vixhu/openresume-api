@@ -795,10 +795,11 @@ class ProfileService:
             "firstName": user.firstname,
             "lastName": user.lastname,
             "username": user.username,
+            "email": user.email,
             "gender": user.gender
         }
         
-        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
+        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True, Experience.is_public == True).order_by(asc(Experience.from_date)).all()
         experience_list=[]
         for experience in experiences:
             experience_list.append({
@@ -807,10 +808,11 @@ class ProfileService:
                 "description": experience.description,
                 "fromDate": experience.from_date,
                 "toDate": experience.to_date,
-                "location": experience.location
+                "location": experience.location,
+                "isPublic": True
             })
 
-        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True).order_by(asc(Education.from_date)).all()
+        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True, Education.is_public == True).order_by(asc(Education.from_date)).all()
         education_list = []
         for education in educations:
             univ = self.db.query(University).filter(University.id == education.university).first()
@@ -823,29 +825,32 @@ class ProfileService:
                 "university": univ.name if univ else "Unknown",
                 "fromDate": education.from_date,
                 "toDate": education.to_date,
-                "cgpa": education.cgpa
+                "cgpa": education.cgpa,
+                "isPublic": True
             })
 
-        achievements = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True).order_by(desc(Achievement.date)).all()
-        achievement_list = [{"achievementName": a.achievement_name, "date": a.date} for a in achievements]
+        achievements = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True, Achievement.is_public == True).order_by(desc(Achievement.date)).all()
+        achievement_list = [{"achievementName": a.achievement_name, "date": a.date, "isPublic": True} for a in achievements]
 
-        skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name)).all()
-        skill_list = [{"skillName": s.skill_name} for s in skills]
+        skills = self.db.query(Skill).filter(Skill.user_id == user.id, Skill.is_public == True).order_by(asc(Skill.skill_name)).all()
+        skill_list = [{"skillName": s.skill_name, "isPublic": True} for s in skills]
 
-        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(asc(Project.from_date)).all()
+        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True, Project.is_public == True).order_by(asc(Project.from_date)).all()
         project_list = [{
             "projectName": p.project_name,
             "projectUrl": p.project_url,
             "description": p.description,
             "fromDate": p.from_date,
-            "toDate": p.to_date
+            "toDate": p.to_date,
+            "isPublic": True
         } for p in projects]
 
-        certifications = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True).order_by(asc(Certification.course_name)).all()
+        certifications = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True, Certification.is_public == True).order_by(asc(Certification.course_name)).all()
         certification_list = [{
             "courseName": c.course_name,
             "issuedBy": c.issued_by,
-            "certificateUrl": c.certificate_url
+            "certificateUrl": c.certificate_url,
+            "isPublic": True
         } for c in certifications]
 
         profile_data = {
