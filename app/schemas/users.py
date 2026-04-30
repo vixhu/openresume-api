@@ -1,31 +1,68 @@
 from typing import List, Optional
-from pydantic import BaseModel
-from app.schemas.achievements import AchievementCreate
-from app.schemas.certifications import CertificationCreate
-from app.schemas.educations import EducationCreate
-from app.schemas.experiences import ExperienceCreate
-from app.schemas.profiles import ProfileCreate
-from app.schemas.projects import ProjectCreate
-from app.schemas.skills import SkillCreate
+from pydantic import BaseModel, HttpUrl
+from datetime import date
 
-class ResumeData(BaseModel):
+# Registration schemas with all fields optional
+class EducationRegister(BaseModel):
+    degreeLevel: Optional[int] = None
+    stream: Optional[int] = None
+    university: Optional[int] = None
+    fromDate: Optional[date] = None
+    toDate: Optional[date] = None
+    cgpa: Optional[float] = None
+
+class ExperienceRegister(BaseModel):
+    company: Optional[str] = None
+    jobRole: Optional[str] = None
+    description: Optional[str] = None
+    fromDate: Optional[date] = None
+    toDate: Optional[date] = None
+    location: Optional[str] = None
+
+class ProjectRegister(BaseModel):
+    projectName: Optional[str] = None
+    projectURL: Optional[str] = None
+    description: Optional[str] = None
+    fromDate: Optional[date] = None
+    toDate: Optional[date] = None
+
+class SkillRegister(BaseModel):
+    skillName: Optional[str] = None
+
+class AchievementRegister(BaseModel):
+    achievementName: Optional[str] = None
+    date: Optional[date] = None
+
+class CertificationRegister(BaseModel):
+    courseName: Optional[str] = None
+    issuedBy: Optional[str] = None
+    certificateURL: Optional[str] = None
+
+class ProfileRegister(BaseModel):
+    mobile: Optional[str] = None
+    githubURL: Optional[str] = None
+    linkedinURL: Optional[str] = None
+    twitterURL: Optional[str] = None
+    behanceURL: Optional[str] = None
+
+class ResumeDataRegister(BaseModel):
     firstname: str
     lastname: str
     summary: str
     
-    educations: Optional[List[EducationCreate]] = None
-    experiences: Optional[List[ExperienceCreate]] = None
-    projects: Optional[List[ProjectCreate]] = None
-    skills: Optional[List[SkillCreate]] = None
-    achievements: Optional[List[AchievementCreate]] = None
-    certifications: Optional[List[CertificationCreate]] = None
-    profiles: Optional[ProfileCreate] = None
+    educations: Optional[List[EducationRegister]] = None
+    experiences: Optional[List[ExperienceRegister]] = None
+    projects: Optional[List[ProjectRegister]] = None
+    skills: Optional[List[SkillRegister]] = None
+    achievements: Optional[List[AchievementRegister]] = None
+    certifications: Optional[List[CertificationRegister]] = None
+    profiles: Optional[ProfileRegister] = None
     
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
-    resume: ResumeData
+    resume: ResumeDataRegister
 
 class UserUpdate(BaseModel):
     id: int
