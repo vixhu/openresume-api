@@ -25,7 +25,7 @@ class TokenService:
     
     @staticmethod
     def create_email_verification_token(email: str):
-        expire = datetime.now() + timedelta(hours=1)
+        expire = datetime.now(timezone.utc) + timedelta(hours=1)
 
         payload = {
             "sub": email,     # subject (who)

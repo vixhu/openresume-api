@@ -354,7 +354,7 @@ class AuthService:
     
     def verify_email(self, token: str):
         try:
-            payload = jwt.decode(token, settings.email_secret, algorithms=[settings.ALGORITHM])
+            payload = jwt.decode(token, settings.email_secret, algorithms=[settings.algorithm])
             email = payload.get("sub")
 
             if not email:
