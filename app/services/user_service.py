@@ -23,6 +23,12 @@ class UserService:
             raise HTTPException(status_code=404, detail="User not found")
         return user
     
+    def get_user_by_username(self, username: str):
+        user = self.db.query(User).filter(User.username == username).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        return user
+    
     def get_user_by_id(self, id: int):
         user = self.db.query(User).filter(User.id == id).first()
         return user

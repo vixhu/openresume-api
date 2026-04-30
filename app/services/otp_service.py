@@ -67,12 +67,13 @@ class OTPService:
 
     def verify_otp(self, otpType: str, user: UserCreate, otpCode: str):
         self.check_otp_validity(otpCode)
-        user = self.user_service.get_user_by_username(user.username)
-        if not user:
+        # Get the actual user from database using username
+        db_user = self.user_service.get_user_by_username(user.username)
+        if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
         otp_record = self.db.query(OTPCode).filter(
             and_(
-                OTPCode.user_id == user.id,
+                OTPCode.user_id == db_user.id,
                 OTPCode.otp_type == otpType,
                 OTPCode.otp_code == otpCode,
                 OTPCode.is_used == False,
@@ -85,13 +86,13 @@ class OTPService:
         otp_record.updated_at = datetime.now()
 
         if otpType == OTP_TYPE_EMAIL:
-            user.is_email_verified = True
+            db_user.is_email_verified = True
             
-        self.invalidate_unused_otp(otpType, user.id)
+        self.invalidate_unused_otp(otpType, db_user.id)
         self.db.commit()
         return OTPResponse(
             message=f"{otpType} verified successfully",
-            userId=user.id
+            userId=db_user.id
         )
 
 
