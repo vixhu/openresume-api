@@ -9,6 +9,10 @@ router = APIRouter(prefix="/profiles", tags=["Profiles API"])
 def view_resume(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.view_resume(token)
 
+@router.get("/edit")
+def view_edit_resume(token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
+    return profile_service.view_edit_resume(token)
+
 @router.post("/")
 def add_profile(profile: ProfileCreate, token: str = Depends(oauth2_scheme), profile_service: ProfileService = Depends(get_profile_service)):
     return profile_service.add_profile(profile, token)
