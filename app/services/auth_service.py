@@ -48,7 +48,6 @@ class AuthService:
         self.communication_service = communication_service
 
     async def register_user(self, user_create: UserCreate):
-
         if not self.validation_serivce.check_username_validity(user_create.username):
             raise HTTPException(status_code=400, detail="Please try another username")
         self.user_service.check_if_username_exists(user_create.username)
@@ -60,6 +59,7 @@ class AuthService:
         user_create.password = self.password_service.hash_password(user_create.password)
         new_user = self.user_service.create_user(user_create)
 
+        # Validate mandatory resume fields
         if not self.validation_serivce.check_firstname_validity(user_create.resume.firstname):
             raise HTTPException(status_code=400, detail="Please try another firstname")
         
@@ -67,162 +67,187 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Please try another lastname")
         
         self.validation_serivce.validate_summary(summary=user_create.resume.summary)
-        
-        for edu in user_create.resume.educations:
-            self.validation_serivce.validate_education(userId=new_user.id,
-                                                       degreeLevel=edu.degreeLevel,
-                                                       stream=edu.stream,
-                                                       university=edu.university,
-                                                       fromDate=edu.fromDate,
-                                                       toDate=edu.toDate,
-                                                       cgpa=edu.cgpa)
-        
-        for exp in user_create.resume.experiences:
-            self.validation_serivce.validate_experience(userId = new_user.id, 
-                                                        company=exp.company,
-                                                        jobRole=exp.jobRole,
-                                                        description=exp.description,
-                                                        fromDate=exp.fromDate,
-                                                        toDate=exp.toDate,
-                                                        location=exp.location)
 
-        for proj in user_create.resume.projects:
-            self.validation_serivce.validate_project(userId = new_user.id, 
-                                                     projectName=proj.projectName,
-                                                     projectURL=proj.projectURL,
-                                                     description=proj.description,
-                                                     fromDate=proj.fromDate,
-                                                     toDate=proj.toDate)
+        # Validate optional fields only if provided
+        if user_create.resume.educations:
+            for edu in user_create.resume.educations:
+                self.validation_serivce.validate_education(userId=new_user.id,
+                                                           degreeLevel=edu.degreeLevel,
+                                                           stream=edu.stream,
+                                                           university=edu.university,
+                                                           fromDate=edu.fromDate,
+                                                           toDate=edu.toDate,
+                                                           cgpa=edu.cgpa)
+        
+        if user_create.resume.experiences:
+            for exp in user_create.resume.experiences:
+                self.validation_serivce.validate_experience(userId=new_user.id, 
+                                                            company=exp.company,
+                                                            jobRole=exp.jobRole,
+                                                            description=exp.description,
+                                                            fromDate=exp.fromDate,
+                                                            toDate=exp.toDate,
+                                                            location=exp.location)
+
+        if user_create.resume.projects:
+            for proj in user_create.resume.projects:
+                self.validation_serivce.validate_project(userId=new_user.id, 
+                                                         projectName=proj.projectName,
+                                                         projectURL=proj.projectURL,
+                                                         description=proj.description,
+                                                         fromDate=proj.fromDate,
+                                                         toDate=proj.toDate)
             
-        for skill in user_create.resume.skills:
-            self.validation_serivce.validate_skill(userId = new_user.id, skillName=skill.skillName)
+        if user_create.resume.skills:
+            for skill in user_create.resume.skills:
+                self.validation_serivce.validate_skill(userId=new_user.id, skillName=skill.skillName)
 
-        for achievement in user_create.resume.achievements:
-            self.validation_serivce.validate_achievement(userId = new_user.id, 
-                                                         achievementName=achievement.achievementName,
-                                                         date=achievement.date)
+        if user_create.resume.achievements:
+            for achievement in user_create.resume.achievements:
+                self.validation_serivce.validate_achievement(userId=new_user.id, 
+                                                             achievementName=achievement.achievementName,
+                                                             date=achievement.date)
 
-        for certificate in user_create.resume.certifications:
-            self.validation_serivce.validate_certification(userId = new_user.id, 
-                                                           courseName=certificate.courseName,
-                                                           issuedBy=certificate.issuedBy,
-                                                           certificateURL=certificate.certificateURL)
+        if user_create.resume.certifications:
+            for certificate in user_create.resume.certifications:
+                self.validation_serivce.validate_certification(userId=new_user.id, 
+                                                               courseName=certificate.courseName,
+                                                               issuedBy=certificate.issuedBy,
+                                                               certificateURL=certificate.certificateURL)
         
-        self.validation_serivce.validate_profile(mobile=user_create.resume.profiles.mobile,
-                                                 githubURL=user_create.resume.profiles.githubURL,
-                                                 linkedinURL=user_create.resume.profiles.linkedinURL,
-                                                 twitterURL=user_create.resume.profiles.twitterURL,
-                                                 behanceURL=user_create.resume.profiles.behanceURL)
+        if user_create.resume.profiles:
+            self.validation_serivce.validate_profile(mobile=user_create.resume.profiles.mobile,
+                                                     githubURL=user_create.resume.profiles.githubURL,
+                                                     linkedinURL=user_create.resume.profiles.linkedinURL,
+                                                     twitterURL=user_create.resume.profiles.twitterURL,
+                                                     behanceURL=user_create.resume.profiles.behanceURL)
 
-
+        # Create mandatory summary
         summary = Summary(
-            user_id = new_user.id,
-            summary = user_create.resume.summary,
-            created_by = new_user.id
-            )
+            user_id=new_user.id,
+            summary=user_create.resume.summary,
+            created_by=new_user.id
+        )
 
+        # Create optional records only if provided
         educations = []
-        for edu in user_create.resume.educations:
-            education = Education(
-                user_id=new_user.id,
-                degree_level=edu.degreeLevel,
-                stream=edu.stream,
-                university=edu.university,
-                from_date=edu.fromDate,
-                to_date=edu.toDate,
-                cgpa=edu.cgpa,
-                is_active=1,
-                created_at=datetime.utcnow(),
-                created_by=new_user.id
-            )
-            educations.append(education)
+        if user_create.resume.educations:
+            for edu in user_create.resume.educations:
+                education = Education(
+                    user_id=new_user.id,
+                    degree_level=edu.degreeLevel,
+                    stream=edu.stream,
+                    university=edu.university,
+                    from_date=edu.fromDate,
+                    to_date=edu.toDate,
+                    cgpa=edu.cgpa,
+                    is_active=1,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                educations.append(education)
 
         experiences = []
-        for exp in user_create.resume.experiences:
-            experience = Experience(
-                user_id=new_user.id,
-                job_role=exp.jobRole,
-                company=exp.company,
-                description=exp.description,
-                from_date=exp.fromDate,
-                to_date=exp.toDate,
-                location=exp.location,
-                is_active=1,
-                created_at=datetime.utcnow(),
-                created_by=new_user.id
-            )
-            experiences.append(experience)
+        if user_create.resume.experiences:
+            for exp in user_create.resume.experiences:
+                experience = Experience(
+                    user_id=new_user.id,
+                    job_role=exp.jobRole,
+                    company=exp.company,
+                    description=exp.description,
+                    from_date=exp.fromDate,
+                    to_date=exp.toDate,
+                    location=exp.location,
+                    is_active=1,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                experiences.append(experience)
 
         projects = []
-        for proj in user_create.resume.projects:
-            project = Project(
-                user_id=new_user.id,
-                project_name=proj.projectName,
-                project_url=proj.projectURL,
-                description=proj.description,
-                from_date=proj.fromDate,
-                to_date=proj.toDate,
-                is_active=1,
-                created_at=datetime.utcnow(),
-                created_by=new_user.id
-            )
-            projects.append(project)
+        if user_create.resume.projects:
+            for proj in user_create.resume.projects:
+                project = Project(
+                    user_id=new_user.id,
+                    project_name=proj.projectName,
+                    project_url=proj.projectURL,
+                    description=proj.description,
+                    from_date=proj.fromDate,
+                    to_date=proj.toDate,
+                    is_active=1,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                projects.append(project)
 
         skills = []
-        for skill in user_create.resume.skills:
-            skill = Skill(
-                user_id = new_user.id,
-                skill_name = skill.skillName,
-                created_at = datetime.utcnow(),
-                created_by = new_user.id
-            )
-            skills.append(skill)
+        if user_create.resume.skills:
+            for skill_item in user_create.resume.skills:
+                skill = Skill(
+                    user_id=new_user.id,
+                    skill_name=skill_item.skillName,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                skills.append(skill)
         
         achievements = []
-        for ach in user_create.resume.achievements:
-            achievement = Achievement(
-                user_id=new_user.id,
-                achievement_name=ach.achievementName,
-                date=ach.date,
-                is_active=1,
-                created_at=datetime.utcnow(),
-                created_by=new_user.id
-            )
-            achievements.append(achievement)
+        if user_create.resume.achievements:
+            for ach in user_create.resume.achievements:
+                achievement = Achievement(
+                    user_id=new_user.id,
+                    achievement_name=ach.achievementName,
+                    date=ach.date,
+                    is_active=1,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                achievements.append(achievement)
 
         certifications = []
-        for cert in user_create.resume.certifications:
-            certification = Certification(
+        if user_create.resume.certifications:
+            for cert in user_create.resume.certifications:
+                certification = Certification(
+                    user_id=new_user.id,
+                    course_name=cert.courseName,
+                    issued_by=cert.issuedBy,
+                    certificate_url=cert.certificateURL,
+                    is_active=1,
+                    created_at=datetime.utcnow(),
+                    created_by=new_user.id
+                )
+                certifications.append(certification)
+
+        # Create profile only if provided
+        profile = None
+        if user_create.resume.profiles:
+            profile = Profile(
                 user_id=new_user.id,
-                course_name=cert.courseName,
-                issued_by=cert.issuedBy,
-                certificate_url=cert.certificateURL,
-                is_active=1,
+                mobile=user_create.resume.profiles.mobile,
+                github_url=user_create.resume.profiles.githubURL,
+                linkedin_url=user_create.resume.profiles.linkedinURL,
+                twitter_url=user_create.resume.profiles.twitterURL,
+                behance_url=user_create.resume.profiles.behanceURL,
                 created_at=datetime.utcnow(),
                 created_by=new_user.id
-            )
-            certifications.append(certification)
-
-        profile = Profile(
-            user_id=new_user.id,
-            mobile=user_create.resume.profiles.mobile,
-            github_url=user_create.resume.profiles.githubURL,
-            linkedin_url=user_create.resume.profiles.linkedinURL,
-            twitter_url=user_create.resume.profiles.twitterURL,
-            behance_url=user_create.resume.profiles.behanceURL,
-            created_at=datetime.utcnow(),
-            created_by=new_user.id
             )
 
         try:
             self.db.add(summary)
-            self.db.add_all(educations)
-            self.db.add_all(experiences)
-            self.db.add_all(projects)
-            self.db.add_all(skills)
-            self.db.add_all(achievements)
-            self.db.add_all(certifications)
-            self.db.add(profile)
+            if educations:
+                self.db.add_all(educations)
+            if experiences:
+                self.db.add_all(experiences)
+            if projects:
+                self.db.add_all(projects)
+            if skills:
+                self.db.add_all(skills)
+            if achievements:
+                self.db.add_all(achievements)
+            if certifications:
+                self.db.add_all(certifications)
+            if profile:
+                self.db.add(profile)
 
             self.db.commit()
 
@@ -231,18 +256,17 @@ class AuthService:
             raise HTTPException(status_code=500, detail=str(e))
 
         token = self.token_service.create_email_verification_token(email=new_user.email)
-        await self.communication_service.send_verification_email(new_user.email, new_user.firstname,  token)
+        await self.communication_service.send_verification_email(new_user.email, new_user.firstname, token)
         role_name = self.user_service.get_user_role(new_user)
         temp_token = self.token_service.create_temp_token(new_user.id, role_name)
 
-        return{
+        return {
             "message": "User created successfully",
             "username": new_user.username,
             "firstname": new_user.firstname,
             "lastname": new_user.lastname,
             "email": new_user.email,
             "temptoken": temp_token
-
         }
 
     def login(self, email: str, password: str):

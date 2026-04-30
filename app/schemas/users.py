@@ -13,19 +13,19 @@ class ResumeData(BaseModel):
     lastname: str
     summary: str
     
-    educations: List[EducationCreate]
-    experiences: List[ExperienceCreate]
-    projects: List[ProjectCreate]
-    skills: List[SkillCreate] 
-    achievements: List[AchievementCreate] 
-    certifications: List[CertificationCreate] 
-    profiles: Optional[ProfileCreate] = None 
+    educations: Optional[List[EducationCreate]] = None
+    experiences: Optional[List[ExperienceCreate]] = None
+    projects: Optional[List[ProjectCreate]] = None
+    skills: Optional[List[SkillCreate]] = None
+    achievements: Optional[List[AchievementCreate]] = None
+    certifications: Optional[List[CertificationCreate]] = None
+    profiles: Optional[ProfileCreate] = None
     
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
-    resume: Optional[ResumeData] = None
+    resume: ResumeData
 
 class UserUpdate(BaseModel):
     id: int
