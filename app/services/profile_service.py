@@ -38,8 +38,8 @@ class ProfileService:
         self.validation_service = validation_service
         self.token_service = token_service
 
-    def view_resume(self, token):
-        user = self.user_service.get_user_from_token(token)
+    def _build_resume_data(self, user, include_private=False):
+        
         summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
         if not summary:
             raise HTTPException(status_code=404, detail="Bio not found")
@@ -53,8 +53,12 @@ class ProfileService:
             "username": user.username
         }
         
-        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
-        experience_list=[]
+        # Experiences
+        exp_query = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True)
+        if not include_private:
+            exp_query = exp_query.filter(Experience.is_public == 1)
+        experiences = exp_query.order_by(asc(Experience.from_date)).all()
+        experience_list = []
         for experience in experiences:
             experience_list.append({
                 "id": experience.id,
@@ -63,10 +67,15 @@ class ProfileService:
                 "description": experience.description,
                 "fromDate": experience.from_date,
                 "toDate": experience.to_date if experience.to_date else None,
-                "location": experience.location if experience.location else None
+                "location": experience.location if experience.location else None,
+                "isPublic": bool(experience.is_public)
             })
 
-        educations = self.db.query(Education).filter(Education.user_id == user.id,Education.is_active == True).order_by(
+        # Educations
+        edu_query = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True)
+        if not include_private:
+            edu_query = edu_query.filter(Education.is_public == 1)
+        educations = edu_query.order_by(
                     case(
                         (Education.degree_level == 1, 1),
                         (Education.degree_level == 2, 2),
@@ -93,28 +102,43 @@ class ProfileService:
                 "university": university_name,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
-                "cgpa": education.cgpa if education.cgpa else None
+                "cgpa": education.cgpa if education.cgpa else None,
+                "isPublic": bool(education.is_public)
             })
 
-        achievements = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True).order_by(desc(Achievement.date)).all()
-        achievement_list=[]
+        # Achievements
+        ach_query = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True)
+        if not include_private:
+            ach_query = ach_query.filter(Achievement.is_public == 1)
+        achievements = ach_query.order_by(desc(Achievement.date)).all()
+        achievement_list = []
         for achievement in achievements:
             achievement_list.append({
                 "id": achievement.id,
                 "achievementName": achievement.achievement_name,
-                "date": achievement.date
+                "date": achievement.date,
+                "isPublic": bool(achievement.is_public)
             })
 
-        skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name))
-        skill_list=[]
+        # Skills
+        skill_query = self.db.query(Skill).filter(Skill.user_id == user.id)
+        if not include_private:
+            skill_query = skill_query.filter(Skill.is_public == 1)
+        skills = skill_query.order_by(asc(Skill.skill_name))
+        skill_list = []
         for skill in skills:
             skill_list.append({
                 "id": skill.id,
-                "skillName": skill.skill_name
+                "skillName": skill.skill_name,
+                "isPublic": bool(skill.is_public)
             })
 
-        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(asc(Project.from_date)).all()
-        project_list=[]
+        # Projects
+        proj_query = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True)
+        if not include_private:
+            proj_query = proj_query.filter(Project.is_public == 1)
+        projects = proj_query.order_by(asc(Project.from_date)).all()
+        project_list = []
         for project in projects:
             project_list.append({
                 "id": project.id,
@@ -123,32 +147,37 @@ class ProfileService:
                 "description": project.description,
                 "fromDate": project.from_date,
                 "toDate": project.to_date if project.to_date else None,
+                "isPublic": bool(project.is_public)
             })
 
-        certifications = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True).order_by(asc(Certification.course_name)).all()
-        certification_list=[]
+        # Certifications
+        cert_query = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True)
+        if not include_private:
+            cert_query = cert_query.filter(Certification.is_public == 1)
+        certifications = cert_query.order_by(asc(Certification.course_name)).all()
+        certification_list = []
         for certification in certifications:
             certification_list.append({
                 "id": certification.id,
                 "courseName": certification.course_name,
                 "issuedBy": certification.issued_by,
-                "certificateUrl": certification.certificate_url
+                "certificateUrl": certification.certificate_url,
+                "isPublic": bool(certification.is_public)
             })
 
+        # Profiles
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
         profile_list = {
             "id": profiles.id if profiles else None,
-            "mobile" : profiles.mobile if profiles else None,
-            "githubURL" : profiles.github_url if profiles else None,
-            "linkedinURL" : profiles.linkedin_url if profiles else None,
-            "twitterURL" : profiles.twitter_url if profiles else None,
-            "behanceURL" : profiles.behance_url if profiles else None,
+            "mobile": profiles.mobile if profiles else None,
+            "githubURL": profiles.github_url if profiles else None,
+            "linkedinURL": profiles.linkedin_url if profiles else None,
+            "twitterURL": profiles.twitter_url if profiles else None,
+            "behanceURL": profiles.behance_url if profiles else None,
             "isActive": bool(user.is_page_active)
         }
-        
-        
 
-        return{
+        return {
             "user": user_data,
             "templateId": user.template_id,
             "summary": {
@@ -163,6 +192,14 @@ class ProfileService:
             "achievements": achievement_list,
             "certifications": certification_list
         }
+
+    def view_resume(self, token):
+        user = self.user_service.get_user_from_token(token)
+        return self._build_resume_data(user, include_private=False)
+
+    def view_edit_resume(self, token):
+        user = self.user_service.get_user_from_token(token)
+        return self._build_resume_data(user, include_private=True)
     
     def check_username_availability(self, username: str):
         username = self.db.query(User).filter(User.username == username).first()
