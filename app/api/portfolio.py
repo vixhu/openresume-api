@@ -6,8 +6,8 @@ from app.schemas.visibility import ToggleVisibilityRequest
 
 router = APIRouter(prefix="/portfolio", tags=["Portfolio API"])
 
-@router.get("/items")
-def view_portfolio_items(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
+@router.get("/")
+def view_portfolio(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
     return portfolio_service.view_portfolio_items(token)
 
 @router.get("/templates")

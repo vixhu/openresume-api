@@ -164,6 +164,7 @@ class PortfolioService:
         }
 
     def view_portfolio_items(self, token):
+        """View portfolio - shows only active items where is_public=true"""
         user = self.user_service.get_user_from_token(token)
 
         summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
@@ -171,12 +172,14 @@ class PortfolioService:
 
         experiences = self.db.query(Experience).filter(
             Experience.user_id == user.id,
-            Experience.is_active == True
+            Experience.is_active == True,
+            Experience.is_public == 1
         ).order_by(asc(Experience.from_date)).all()
 
         educations = self.db.query(Education).filter(
             Education.user_id == user.id,
-            Education.is_active == True
+            Education.is_active == True,
+            Education.is_public == 1
         ).order_by(
             case(
                 (Education.degree_level == 1, 1),
@@ -190,19 +193,25 @@ class PortfolioService:
 
         projects = self.db.query(Project).filter(
             Project.user_id == user.id,
-            Project.is_active == True
+            Project.is_active == True,
+            Project.is_public == 1
         ).order_by(asc(Project.from_date)).all()
 
-        skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name)).all()
+        skills = self.db.query(Skill).filter(
+            Skill.user_id == user.id,
+            Skill.is_public == 1
+        ).order_by(asc(Skill.skill_name)).all()
 
         achievements = self.db.query(Achievement).filter(
             Achievement.user_id == user.id,
-            Achievement.is_active == True
+            Achievement.is_active == True,
+            Achievement.is_public == 1
         ).order_by(desc(Achievement.date)).all()
 
         certifications = self.db.query(Certification).filter(
             Certification.user_id == user.id,
-            Certification.is_active == True
+            Certification.is_active == True,
+            Certification.is_public == 1
         ).order_by(asc(Certification.course_name)).all()
 
         def format_contact_details(profile):
