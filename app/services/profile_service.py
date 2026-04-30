@@ -39,7 +39,6 @@ class ProfileService:
         self.token_service = token_service
 
     def view_resume(self, token):
-        """Returns all active items regardless of is_public value"""
         user = self.user_service.get_user_from_token(token)
         summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
         if not summary:
@@ -213,15 +212,6 @@ class ProfileService:
     
     def get_stream(self, degree_level):
         stream = self.db.query(Stream).filter(Stream.degree_level_id == degree_level).all()
-
-        # if stream:
-        #     query = query.filter(University.name.ilike(f"%{stream}%"))
-
-        # stream = (
-        #     query.order_by(Stream.name.asc())
-        #     .limit(5)  # optional: limit results for autocomplete
-        #     .all()
-        # )
 
         return {
             "streams": [

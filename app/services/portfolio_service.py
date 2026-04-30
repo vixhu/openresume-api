@@ -164,7 +164,6 @@ class PortfolioService:
         }
 
     def view_portfolio_items(self, token):
-        """View portfolio - shows only active items where is_public=true"""
         user = self.user_service.get_user_from_token(token)
 
         summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()

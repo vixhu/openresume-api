@@ -18,8 +18,7 @@ def view_templates(token: str = Depends(oauth2_scheme), portfolio_service: Portf
 def toggle_item_visibility(
     request: ToggleVisibilityRequest,
     token: str = Depends(oauth2_scheme),
-    portfolio_service: PortfolioService = Depends(get_portfolio_service)
-):
+    portfolio_service: PortfolioService = Depends(get_portfolio_service)):
     return portfolio_service.toggle_item_visibility(token, request.section, request.itemId, request.isPublic)
 
 
