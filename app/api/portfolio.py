@@ -14,13 +14,13 @@ def view_portfolio_items(token: str = Depends(oauth2_scheme), portfolio_service:
 def view_templates(token: str = Depends(oauth2_scheme), portfolio_service: PortfolioService = Depends(get_portfolio_service)):
     return portfolio_service.view_templates(token)
 
-@router.patch("/toggle-visibility")
+@router.post("/toggle-visibility")
 def toggle_item_visibility(
     request: ToggleVisibilityRequest,
     token: str = Depends(oauth2_scheme),
-    profile_service: ProfileService = Depends(get_profile_service)
+    portfolio_service: PortfolioService = Depends(get_portfolio_service)
 ):
-    return profile_service.toggle_item_visibility(token, request.section, request.itemId, request.isPublic)
+    return portfolio_service.toggle_item_visibility(token, request.section, request.itemId, request.isPublic)
 
 
 
