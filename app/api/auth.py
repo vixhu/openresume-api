@@ -16,7 +16,6 @@ async def register(user_create: UserCreate, auth_service: AuthService = Depends(
 
 @router.post("/password-policy-check")
 def password_policy_check(password_request: PasswordValidationRequest,
-                          token: str = Depends(oauth2_scheme),
                           auth_service: AuthService = Depends(get_auth_service)):
     return auth_service.check_password_policy(password_request.password)
 
