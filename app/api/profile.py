@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from app.schemas.profiles import ProfileCreate, ProfileUpdate
 from app.services.token_service import oauth2_scheme
 from app.services.profile_service import ProfileService, get_profile_service
+from app.services.portfolio_service import PortfolioService, get_portfolio_service
 
 router = APIRouter(prefix="/profiles", tags=["Profiles API"])
 
@@ -31,8 +32,8 @@ def check_username_availability(username, profile_service: ProfileService = Depe
     return profile_service.check_username_availability(username)
 
 @router.get("/public/{username}")
-def get_public_resume(username: str, profile_service: ProfileService = Depends(get_profile_service)):
-    return profile_service.get_public_resume(username)
+def get_public_resume(username: str, portfolio_service: PortfolioService = Depends(get_portfolio_service)):
+    return portfolio_service.view_public_portfolio(username)
 
 @router.get("/university")
 def get_university(search:str, profile_service: ProfileService = Depends(get_profile_service)):

@@ -16,6 +16,7 @@ from app.models.streams import Stream
 from app.models.summaries import Summary
 from app.models.templates import Template
 from app.models.universities import University
+from app.models.users import User
 from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
 from app.services.validation_service import ValidationService, get_validation_service
@@ -46,7 +47,7 @@ class PortfolioService:
             "username": user.username
         }
         
-        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
+        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(desc(Experience.from_date)).all()
         experience_list=[]
         for experience in experiences:
             experience_list.append({
@@ -60,14 +61,7 @@ class PortfolioService:
                 "isPublic": experience.is_public
             })
 
-        educations = self.db.query(Education).filter(Education.user_id == user.id,Education.is_active == True).order_by(
-                    case(
-                        (Education.degree_level == 1, 1),
-                        (Education.degree_level == 2, 2),
-                        (Education.degree_level == 3, 3),
-                        (Education.degree_level == 4, 4),
-                        (Education.degree_level == 5, 5),
-                        else_=6)).all()
+        educations = self.db.query(Education).filter(Education.user_id == user.id,Education.is_active == True).order_by(desc(Education.from_date)).all()
 
         education_list = []
         for education in educations:
@@ -88,7 +82,7 @@ class PortfolioService:
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
-                "isPublic": experience.is_public
+                "isPublic": education.is_public
             })
 
         achievements = self.db.query(Achievement).filter(Achievement.user_id == user.id, Achievement.is_active == True).order_by(desc(Achievement.date)).all()
@@ -98,7 +92,7 @@ class PortfolioService:
                 "id": achievement.id,
                 "achievementName": achievement.achievement_name,
                 "date": achievement.date,
-                "isPublic": experience.is_public
+                "isPublic": achievement.is_public
             })
 
         skills = self.db.query(Skill).filter(Skill.user_id == user.id).order_by(asc(Skill.skill_name))
@@ -107,10 +101,10 @@ class PortfolioService:
             skill_list.append({
                 "id": skill.id,
                 "skillName": skill.skill_name,
-                "isPublic": experience.is_public
+                "isPublic": skill.is_public
             })
 
-        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(asc(Project.from_date)).all()
+        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(desc(Project.from_date)).all()
         project_list=[]
         for project in projects:
             project_list.append({
@@ -120,7 +114,7 @@ class PortfolioService:
                 "description": project.description,
                 "fromDate": project.from_date,
                 "toDate": project.to_date if project.to_date else None,
-                "isPublic": experience.is_public
+                "isPublic": project.is_public
             })
 
         certifications = self.db.query(Certification).filter(Certification.user_id == user.id, Certification.is_active == True).order_by(asc(Certification.course_name)).all()
@@ -131,7 +125,7 @@ class PortfolioService:
                 "courseName": certification.course_name,
                 "issuedBy": certification.issued_by,
                 "certificateUrl": certification.certificate_url,
-                "isPublic": experience.is_public
+                "isPublic": certification.is_public
             })
 
         profiles = self.db.query(Profile).filter(Profile.user_id == user.id).first()
@@ -173,28 +167,19 @@ class PortfolioService:
             Experience.user_id == user.id,
             Experience.is_active == True,
             Experience.is_public == 1
-        ).order_by(asc(Experience.from_date)).all()
+        ).order_by(desc(Experience.from_date)).all()
 
         educations = self.db.query(Education).filter(
             Education.user_id == user.id,
             Education.is_active == True,
             Education.is_public == 1
-        ).order_by(
-            case(
-                (Education.degree_level == 1, 1),
-                (Education.degree_level == 2, 2),
-                (Education.degree_level == 3, 3),
-                (Education.degree_level == 4, 4),
-                (Education.degree_level == 5, 5),
-                else_=6
-            )
-        ).all()
+        ).order_by(desc(Education.from_date)).all()
 
         projects = self.db.query(Project).filter(
             Project.user_id == user.id,
             Project.is_active == True,
             Project.is_public == 1
-        ).order_by(asc(Project.from_date)).all()
+        ).order_by(desc(Project.from_date)).all()
 
         skills = self.db.query(Skill).filter(
             Skill.user_id == user.id,
@@ -359,7 +344,199 @@ class PortfolioService:
         ]
 
         return categories
-    
+
+    def view_public_portfolio(self, username: str):
+        user = self.db.query(User).filter(User.username == username).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        if not user.is_page_active:
+            raise HTTPException(status_code=403, detail="Profile is inactive")
+
+        summary = self.db.query(Summary).filter(Summary.user_id == user.id).first()
+        profile = self.db.query(Profile).filter(Profile.user_id == user.id).first()
+
+        experiences = self.db.query(Experience).filter(
+            Experience.user_id == user.id,
+            Experience.is_active == True,
+            Experience.is_public == 1
+        ).order_by(desc(Experience.from_date)).all()
+
+        educations = self.db.query(Education).filter(
+            Education.user_id == user.id,
+            Education.is_active == True,
+            Education.is_public == 1
+        ).order_by(desc(Education.from_date)).all()
+
+        projects = self.db.query(Project).filter(
+            Project.user_id == user.id,
+            Project.is_active == True,
+            Project.is_public == 1
+        ).order_by(desc(Project.from_date)).all()
+
+        skills = self.db.query(Skill).filter(
+            Skill.user_id == user.id,
+            Skill.is_public == 1
+        ).order_by(asc(Skill.skill_name)).all()
+
+        achievements = self.db.query(Achievement).filter(
+            Achievement.user_id == user.id,
+            Achievement.is_active == True,
+            Achievement.is_public == 1
+        ).order_by(desc(Achievement.date)).all()
+
+        certifications = self.db.query(Certification).filter(
+            Certification.user_id == user.id,
+            Certification.is_active == True,
+            Certification.is_public == 1
+        ).order_by(asc(Certification.course_name)).all()
+
+        def format_contact_details(profile):
+            if not profile:
+                return ""
+
+            parts = [
+                f"Mobile: {profile.mobile}" if profile.mobile else None,
+                f"GitHub: {profile.github_url}" if profile.github_url else None,
+                f"LinkedIn: {profile.linkedin_url}" if profile.linkedin_url else None,
+                f"Twitter: {profile.twitter_url}" if profile.twitter_url else None,
+                f"Behance: {profile.behance_url}" if profile.behance_url else None,
+            ]
+            return ", ".join([part for part in parts if part])
+
+        education_records = []
+        for education in educations:
+            university = self.db.query(University).filter(University.id == education.university).first()
+            stream = self.db.query(Stream).filter(Stream.id == education.stream).first()
+            degree_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
+
+            education_records.append({
+                "id": education.id,
+                "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
+                "stream": stream.stream_name if stream else "Unknown Stream",
+                "university": university.name if university else "Unknown University",
+                "fromDate": education.from_date,
+                "toDate": education.to_date if education.to_date else None,
+                "cgpa": education.cgpa if education.cgpa is not None else None,
+                "isPublic": bool(education.is_public)
+            })
+
+        experience_records = [
+            {
+                "id": experience.id,
+                "jobRole": experience.job_role,
+                "company": experience.company,
+                "description": experience.description,
+                "fromDate": experience.from_date,
+                "toDate": experience.to_date if experience.to_date else None,
+                "location": experience.location if experience.location else None,
+                "isPublic": bool(experience.is_public)
+            }
+            for experience in experiences
+        ]
+
+        project_records = [
+            {
+                "id": project.id,
+                "projectName": project.project_name,
+                "projectUrl": project.project_url,
+                "description": project.description,
+                "fromDate": project.from_date,
+                "toDate": project.to_date if project.to_date else None,
+                "isPublic": bool(project.is_public)
+            }
+            for project in projects
+        ]
+
+        skill_records = [
+            {
+                "id": skill.id,
+                "skillName": skill.skill_name,
+                "isPublic": bool(skill.is_public)
+            }
+            for skill in skills
+        ]
+
+        achievement_records = [
+            {
+                "id": achievement.id,
+                "achievementName": achievement.achievement_name,
+                "date": achievement.date,
+                "isPublic": bool(achievement.is_public)
+            }
+            for achievement in achievements
+        ]
+
+        certification_records = [
+            {
+                "id": certification.id,
+                "courseName": certification.course_name,
+                "issuedBy": certification.issued_by,
+                "certificateUrl": certification.certificate_url,
+                "isPublic": bool(certification.is_public)
+            }
+            for certification in certifications
+        ]
+
+        categories = [
+            {
+                "id": 1,
+                "category_name": "Summary",
+                "subsections": [
+                    {
+                        "id": summary.id,
+                        "summary": summary.summary
+                    }
+                ] if summary else []
+            },
+            {
+                "id": 2,
+                "category_name": "Experience",
+                "subsections": experience_records
+            },
+            {
+                "id": 3,
+                "category_name": "Projects",
+                "subsections": project_records
+            },
+            {
+                "id": 4,
+                "category_name": "Profile",
+                "subsections": [
+                    {
+                        "id": profile.id,
+                        "mobile": profile.mobile,
+                        "githubURL": profile.github_url,
+                        "linkedinURL": profile.linkedin_url,
+                        "twitterURL": profile.twitter_url,
+                        "behanceURL": profile.behance_url,
+                        "description": format_contact_details(profile)
+                    }
+                ] if profile else []
+            },
+            {
+                "id": 5,
+                "category_name": "Skills",
+                "subsections": skill_records
+            },
+            {
+                "id": 6,
+                "category_name": "Education",
+                "subsections": education_records
+            },
+            {
+                "id": 7,
+                "category_name": "Achievements",
+                "subsections": achievement_records
+            },
+            {
+                "id": 8,
+                "category_name": "Certifications",
+                "subsections": certification_records
+            }
+        ]
+
+        return categories
 
     def view_templates(self, token):
         self.user_service.get_user_from_token(token)

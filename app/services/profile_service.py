@@ -53,7 +53,7 @@ class ProfileService:
             "username": user.username
         }
         
-        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(asc(Experience.from_date)).all()
+        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(desc(Experience.from_date)).all()
         experience_list = []
         for experience in experiences:
             experience_list.append({
@@ -67,14 +67,7 @@ class ProfileService:
                 "isPublic": bool(experience.is_public)
             })
 
-        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True).order_by(
-                    case(
-                        (Education.degree_level == 1, 1),
-                        (Education.degree_level == 2, 2),
-                        (Education.degree_level == 3, 3),
-                        (Education.degree_level == 4, 4),
-                        (Education.degree_level == 5, 5),
-                        else_=6)).all()
+        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True).order_by(desc(Education.from_date)).all()
 
         education_list = []
         for education in educations:
@@ -120,7 +113,7 @@ class ProfileService:
                 "isPublic": bool(skill.is_public)
             })
 
-        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(asc(Project.from_date)).all()
+        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True).order_by(desc(Project.from_date)).all()
         project_list = []
         for project in projects:
             project_list.append({
@@ -802,7 +795,7 @@ class ProfileService:
             "gender": user.gender
         }
         
-        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True, Experience.is_public == True).order_by(asc(Experience.from_date)).all()
+        experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True, Experience.is_public == True).order_by(desc(Experience.from_date)).all()
         experience_list=[]
         for experience in experiences:
             experience_list.append({
@@ -815,7 +808,7 @@ class ProfileService:
                 "isPublic": True
             })
 
-        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True, Education.is_public == True).order_by(asc(Education.from_date)).all()
+        educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True, Education.is_public == True).order_by(desc(Education.from_date)).all()
         education_list = []
         for education in educations:
             univ = self.db.query(University).filter(University.id == education.university).first()
@@ -838,7 +831,7 @@ class ProfileService:
         skills = self.db.query(Skill).filter(Skill.user_id == user.id, Skill.is_public == True).order_by(asc(Skill.skill_name)).all()
         skill_list = [{"skillName": s.skill_name, "isPublic": True} for s in skills]
 
-        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True, Project.is_public == True).order_by(asc(Project.from_date)).all()
+        projects = self.db.query(Project).filter(Project.user_id == user.id, Project.is_active == True, Project.is_public == True).order_by(desc(Project.from_date)).all()
         project_list = [{
             "projectName": p.project_name,
             "projectUrl": p.project_url,
