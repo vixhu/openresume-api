@@ -9,16 +9,16 @@ from app.schemas.portfolio import UpdateTemplateRequest
 router = APIRouter(prefix="/settings", tags=["Settings API"])
 
 @router.get("/update-username")
-def update_username(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
-    return settings_service.update_username(token)  
+def update_username(username: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_username(username, token)  
 
 @router.get("/update-password")
-def update_password(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
-    return settings_service.update_password(token)  
+def update_password(password: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_password(password, token)  
 
 @router.get("/update-email")
-def update_email(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
-    return settings_service.update_email(token)  
+def update_email(email: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_email(email, token)  
 
 
 
