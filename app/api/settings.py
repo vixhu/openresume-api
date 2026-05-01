@@ -1,0 +1,28 @@
+from app.services.settings_service import SettingsService
+from app.services.settings_service import get_settings_service
+from fastapi import APIRouter, Depends
+from app.services.portfolio_service import PortfolioService, get_portfolio_service
+from app.services.profile_service import ProfileService, get_profile_service
+from app.services.token_service import oauth2_scheme
+from app.schemas.portfolio import UpdateTemplateRequest
+
+router = APIRouter(prefix="/settings", tags=["Settings API"])
+
+@router.get("/update-username")
+def update_username(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_username(token)  
+
+@router.get("/update-password")
+def update_password(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_password(token)  
+
+@router.get("/update-email")
+def update_email(token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_email(token)  
+
+
+
+
+
+
+
