@@ -25,7 +25,12 @@ class SettingsService:
     def update_username(self, username: str, token):
         user = self.user_service.get_user_from_token(token)
         self.validation_service.check_username_validity(username)
-        self.validation_service.check_if_username_exists(username)       
+        
+        if username != user.username:
+            existing_user = self.db.query(User).filter(User.username == username).first()
+            if existing_user:
+                raise HTTPException(status_code=400, detail="Username already exists")
+        
         user.username = username
         self.db.commit()
         return{
@@ -34,7 +39,10 @@ class SettingsService:
 
     def update_password(self, password: str, token):
         user = self.user_service.get_user_from_token(token)
-        self.validation_service.check_password_validity(password)
+        validation_result = self.validation_service.check_password_validity(password)
+        if not validation_result["is_valid"]:
+             raise HTTPException(status_code=400, detail=validation_result["errors"][0])
+             
         hash_password = self.password_service.hash_password(password)
         user.password = hash_password
         self.db.commit()
@@ -45,7 +53,12 @@ class SettingsService:
     def update_email(self, email: str, token):
         user = self.user_service.get_user_from_token(token)
         self.validation_service.check_email_validity(email)
-        self.validation_service.check_if_email_exists(email)
+        
+        if email != user.email:
+            existing_user = self.db.query(User).filter(User.email == email).first()
+            if existing_user:
+                raise HTTPException(status_code=400, detail="Email already exists")
+                
         user.email = email
         self.db.commit()
         return{

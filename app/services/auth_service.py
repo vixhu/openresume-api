@@ -48,8 +48,7 @@ class AuthService:
         self.communication_service = communication_service
 
     async def register_user(self, user_create: UserCreate):
-        if not self.validation_serivce.check_username_validity(user_create.username):
-            raise HTTPException(status_code=400, detail="Please try another username")
+        self.validation_serivce.check_username_validity(user_create.username)
         self.user_service.check_if_username_exists(user_create.username)
 
         self.validation_serivce.check_email_validity(user_create.email)
@@ -60,11 +59,8 @@ class AuthService:
         new_user = self.user_service.create_user(user_create)
 
         # Validate mandatory resume fields
-        if not self.validation_serivce.check_firstname_validity(user_create.resume.firstname):
-            raise HTTPException(status_code=400, detail="Please try another firstname")
-        
-        if not self.validation_serivce.check_lastname_validity(user_create.resume.lastname):
-            raise HTTPException(status_code=400, detail="Please try another lastname")
+        self.validation_serivce.check_firstname_validity(user_create.resume.firstname)
+        self.validation_serivce.check_lastname_validity(user_create.resume.lastname)
         
         self.validation_serivce.validate_summary(summary=user_create.resume.summary)
 
