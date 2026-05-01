@@ -108,7 +108,8 @@ class AuthService:
         if not user.is_active:
             raise HTTPException(status_code=401, detail="Invalid email or password")
         
-        if user.is_email_verified is not True:
+        self.db.refresh(user)
+        if int(user.is_email_verified) == 0:
             raise HTTPException(status_code=401, detail="Verify your email and try again")
 
         if not self.password_service.verify_password(password, user.password):
@@ -162,7 +163,7 @@ class AuthService:
             if not user:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            user.is_email_verified = True
+            user.is_email_verified = 1
             self.db.commit()
 
             return {
