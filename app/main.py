@@ -56,11 +56,19 @@ app.add_middleware(
 
 
 # ─────────────────────────────────────────────────────────────
-# Static Files (Images, Uploads)
+# Static Files (Images, Uploads) with CORS
 # ─────────────────────────────────────────────────────────────
-UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
+class CORSStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        # Add CORS headers for static files
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+        return response
 
-app.mount("/uploads", StaticFiles(directory=UPLOAD_PATH), name="uploads")
+UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
+app.mount("/uploads", CORSStaticFiles(directory=UPLOAD_PATH), name="uploads")
 
 
 # ─────────────────────────────────────────────────────────────
@@ -94,7 +102,7 @@ def custom_openapi():
 
 app.openapi = custom_openapi
 
-
+#
 # ─────────────────────────────────────────────────────────────
 # Routers
 # ─────────────────────────────────────────────────────────────
