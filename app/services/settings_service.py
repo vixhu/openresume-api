@@ -1,3 +1,5 @@
+from app.services.password_service import get_password_service
+from app.services.password_service import PasswordService
 from fastapi import HTTPException
 from app.models.users import User
 from fastapi import Depends
@@ -12,11 +14,13 @@ class SettingsService:
     def __init__(self, db,
                  user_service: UserService,
                  validation_service: ValidationService,
-                 token_service: TokenService):
+                 token_service: TokenService,
+                 password_service: PasswordService):
         self.db = db
         self.user_service = user_service
         self.validation_service = validation_service
         self.token_service = token_service
+        self.password_service = password_service
 
     def update_username(self, username: str, token):
         user = self.user_service.get_user_from_token(token)
@@ -27,11 +31,23 @@ class SettingsService:
         return{
             "message": "Username updated successfully"
         }
+
+    def update_password(self, password: str, token):
+        user = self.user_service.get_user_from_token(token)
+        self.validation_service.check_password_validity(password)
+        hash_password = self.password_service.hash_password(password)
+        user.password = hash_password
+        self.db.commit()
+        return{
+            "message": "Password updated successfully"
+        }
+
     
 
 def get_settings_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),
-                        validation_service: ValidationService  =Depends(get_validation_service),
-                        token_service: TokenService  =Depends(get_token_service)) -> SettingsService:
-    return SettingsService(db, user_service, validation_service, token_service)
+                        validation_service: ValidationService = Depends(get_validation_service),
+                        token_service: TokenService = Depends(get_token_service),
+                        password_service: PasswordService = Depends(get_password_service)) -> SettingsService:
+    return SettingsService(db, user_service, validation_service, token_service, password_service)
 
