@@ -63,8 +63,7 @@ app.add_middleware(
 )
 
 import os
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UPLOAD_PATH = os.path.join(BASE_DIR, "uploads")
+UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
 
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -75,7 +74,7 @@ class CORSStaticMiddleware(BaseHTTPMiddleware):
         if origin:
             response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, *"
         response.headers["Access-Control-Allow-Credentials"] = "true"
         return response
 
