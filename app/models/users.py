@@ -12,7 +12,7 @@ class User(Base):
     lastname = Column(String(100), nullable=False)
     email = Column(String(100), unique=True, nullable=False)
     dob = Column(Date, nullable=True) 
-    gender = Column(String(1), nullable=True) 
+    gender = Column(String(1), nullable=True, default="M") 
     password = Column(String(100), nullable=False)
     is_email_verified = Column(Integer, nullable=False, default=0)
     is_page_active = Column(Integer, nullable=False, default=0)
