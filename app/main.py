@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordBearer
+from starlette.datastructures import MutableHeaders
+from starlette.responses import Response
 
 from app.api import (
     achievement,
@@ -36,15 +38,49 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
 # ─────────────────────────────────────────────────────────────
+# CORS Middleware (MUST BE BEFORE app.mount)
+# ─────────────────────────────────────────────────────────────
+origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "https://beta.openresume.pro",
+    "https://openresume.pro",
+    "https://www.openresume.pro"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ─────────────────────────────────────────────────────────────
 # Static Files (Images, Uploads) with CORS
 # ─────────────────────────────────────────────────────────────
 class CORSStaticFiles(StaticFiles):
-    async def get_response(self, path: str, scope):
-        response = await super().get_response(path, scope)
-        response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "*"
-        return response
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("method") == "OPTIONS":
+            response = Response(status_code=204, headers={
+                "Access-Control-Allow-Origin": "https://beta.openresume.pro",
+                "Access-Control-Allow-Methods": "GET, OPTIONS",
+                "Access-Control-Allow-Headers": "*",
+            })
+            await response(scope, receive, send)
+            return
+
+        async def send_with_cors(message):
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers.append("Access-Control-Allow-Origin", "https://beta.openresume.pro")
+                headers.append("Access-Control-Allow-Methods", "GET, OPTIONS")
+            await send(message)
+
+        await super().__call__(scope, receive, send_with_cors)
+
 
 UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
 app.mount("/uploads", CORSStaticFiles(directory=UPLOAD_PATH), name="uploads")
@@ -81,7 +117,7 @@ def custom_openapi():
 
 app.openapi = custom_openapi
 
-#
+
 # ─────────────────────────────────────────────────────────────
 # Routers
 # ─────────────────────────────────────────────────────────────
@@ -96,23 +132,3 @@ app.include_router(skill.router)
 app.include_router(achievement.router)
 app.include_router(certification.router)
 app.include_router(settings.router)
-
-# ─────────────────────────────────────────────────────────────
-# CORS Middleware (MUST BE ADDED LAST TO BE OUTERMOST)
-# ─────────────────────────────────────────────────────────────
-origins = [
-    "http://localhost:5173",
-    "http://localhost:3000",
-    "http://localhost:8000",
-    "https://beta.openresume.pro",
-    "https://openresume.pro",
-    "https://www.openresume.pro"
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
