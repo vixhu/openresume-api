@@ -14,7 +14,7 @@ from app.services.validation_service import ValidationService, get_validation_se
 
 # 🔹 Local storage config
 UPLOAD_DIR = "uploads/profile_images"
-ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"]
+ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/x-png", "image/webp"]
 MAX_SIZE = 2 * 1024 * 1024  # 2MB
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
