@@ -19,6 +19,8 @@ class User(Base):
     template_id = Column(Integer, nullable=False, default=1)
     is_active = Column(Integer, nullable=False, default=1)
     is_admin = Column(Integer, nullable=False, default=0)
+    profile_image_url = Column(String(255), nullable=True)
+    avatar_type = Column(String(20), nullable=True, default="dicebear")
 
     created_at = Column(DateTime, nullable=False, default=func.now())
 

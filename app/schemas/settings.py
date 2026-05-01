@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr
+from typing import Optional
 
 class UpdateUsernameRequest(BaseModel):
     username: str
@@ -20,3 +21,5 @@ class SettingsResponse(BaseModel):
     email: EmailStr
     firstname: str
     lastname: str
+    profile_image_url: Optional[str] = None
+    avatar_type: Optional[str] = None
