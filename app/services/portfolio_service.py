@@ -44,7 +44,9 @@ class PortfolioService:
             "lastName": user.lastname,
             "email": user.email,
             "gender": user.gender,
-            "username": user.username
+            "username": user.username,
+            "profile_image_url": user.profile_image_url,
+            "avatar_type": user.avatar_type
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(desc(Experience.from_date)).all()
@@ -291,7 +293,9 @@ class PortfolioService:
             "lastName": user.lastname,
             "email": user.email,
             "gender": user.gender,
-            "username": user.username
+            "username": user.username,
+            "profile_image_url": user.profile_image_url,
+            "avatar_type": user.avatar_type
         }
 
         profile_data = {
@@ -459,7 +463,9 @@ class PortfolioService:
             "lastName": user.lastname,
             "email": user.email,
             "gender": user.gender,
-            "username": user.username
+            "username": user.username,
+            "profile_image_url": user.profile_image_url,
+            "avatar_type": user.avatar_type
         }
 
         profile_data = {

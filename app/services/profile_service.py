@@ -50,7 +50,9 @@ class ProfileService:
             "lastName": user.lastname,
             "email": user.email,
             "gender": user.gender,
-            "username": user.username
+            "username": user.username,
+            "profile_image_url": user.profile_image_url,
+            "avatar_type": user.avatar_type
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True).order_by(desc(Experience.from_date)).all()
@@ -792,7 +794,9 @@ class ProfileService:
             "lastName": user.lastname,
             "username": user.username,
             "email": user.email,
-            "gender": user.gender
+            "gender": user.gender,
+            "profile_image_url": user.profile_image_url,
+            "avatar_type": user.avatar_type
         }
         
         experiences = self.db.query(Experience).filter(Experience.user_id == user.id, Experience.is_active == True, Experience.is_public == True).order_by(desc(Experience.from_date)).all()
