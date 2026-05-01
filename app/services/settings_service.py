@@ -13,7 +13,8 @@ from app.services.validation_service import ValidationService, get_validation_se
 
 
 # 🔹 Local storage config
-UPLOAD_DIR = "uploads/profile_images"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "profile_images")
 ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/x-png", "image/webp"]
 MAX_SIZE = 2 * 1024 * 1024  # 2MB
 
@@ -139,7 +140,8 @@ class SettingsService:
 
         # delete old image if uploaded
         if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_path = user.profile_image_url.lstrip("/")
+            old_filename = user.profile_image_url.split("/")[-1]
+            old_path = os.path.join(UPLOAD_DIR, old_filename)
             if os.path.exists(old_path):
                 os.remove(old_path)
 
@@ -168,7 +170,8 @@ class SettingsService:
 
         # delete old uploaded image
         if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_path = user.profile_image_url.lstrip("/")
+            old_filename = user.profile_image_url.split("/")[-1]
+            old_path = os.path.join(UPLOAD_DIR, old_filename)
             if os.path.exists(old_path):
                 os.remove(old_path)
 
@@ -206,7 +209,8 @@ class SettingsService:
         user = self.user_service.get_user_from_token(token)
 
         if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_path = user.profile_image_url.lstrip("/")
+            old_filename = user.profile_image_url.split("/")[-1]
+            old_path = os.path.join(UPLOAD_DIR, old_filename)
             if os.path.exists(old_path):
                 os.remove(old_path)
 
