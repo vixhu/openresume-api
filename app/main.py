@@ -62,6 +62,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+import os
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UPLOAD_PATH = os.path.join(BASE_DIR, "uploads")
+
 from starlette.middleware.base import BaseHTTPMiddleware
 
 class CORSStaticMiddleware(BaseHTTPMiddleware):
@@ -77,7 +81,7 @@ class CORSStaticMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(CORSStaticMiddleware)
 
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory=UPLOAD_PATH), name="uploads")
 
 
 app.include_router(auth.router)
