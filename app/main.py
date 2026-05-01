@@ -36,32 +36,11 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
 # ─────────────────────────────────────────────────────────────
-# CORS Middleware (MUST BE FIRST)
-# ─────────────────────────────────────────────────────────────
-origins = [
-    "http://localhost:5173",
-    "http://localhost:3000",
-    "http://localhost:8000",
-    "https://beta.openresume.pro",
-    "https://openresume.pro"
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,        # DO NOT use "*" with credentials=True
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-# ─────────────────────────────────────────────────────────────
 # Static Files (Images, Uploads) with CORS
 # ─────────────────────────────────────────────────────────────
 class CORSStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope):
         response = await super().get_response(path, scope)
-        # Add CORS headers for static files
         response.headers["Access-Control-Allow-Origin"] = "*"
         response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
         response.headers["Access-Control-Allow-Headers"] = "*"
@@ -117,3 +96,23 @@ app.include_router(skill.router)
 app.include_router(achievement.router)
 app.include_router(certification.router)
 app.include_router(settings.router)
+
+# ─────────────────────────────────────────────────────────────
+# CORS Middleware (MUST BE ADDED LAST TO BE OUTERMOST)
+# ─────────────────────────────────────────────────────────────
+origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "https://beta.openresume.pro",
+    "https://openresume.pro",
+    "https://www.openresume.pro"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
