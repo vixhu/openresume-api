@@ -48,12 +48,27 @@ app.openapi = custom_openapi
 
 
 origins = [
-    "http://localhost:5173",  # React/Vite Dev
-    "http://localhost:3000",  # React Dev
-    "http://localhost:8000",  # Backend Local
-    "https://beta.openresume.pro"  # Production Frontend
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://localhost:8000",
+    "https://beta.openresume.pro"
 ]
 
+import os
+UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
+
+# ─── CORS for Static Files ──────────────────────────────────────────────────────
+class CORSStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+        return response
+
+app.mount("/uploads", CORSStaticFiles(directory=UPLOAD_PATH), name="uploads")
+
+# ─── Main CORS Middleware (Should be added last to handle everything) ───────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -61,26 +76,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-import os
-UPLOAD_PATH = os.path.abspath(os.path.join(os.getcwd(), "uploads"))
-
-from starlette.middleware.base import BaseHTTPMiddleware
-
-class CORSStaticMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
-        response = await call_next(request)
-        origin = request.headers.get("origin")
-        if origin:
-            response.headers["Access-Control-Allow-Origin"] = origin
-        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, *"
-        response.headers["Access-Control-Allow-Credentials"] = "true"
-        return response
-
-app.add_middleware(CORSStaticMiddleware)
-
-app.mount("/uploads", StaticFiles(directory=UPLOAD_PATH), name="uploads")
 
 
 app.include_router(auth.router)
