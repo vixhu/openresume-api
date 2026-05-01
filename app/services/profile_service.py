@@ -197,7 +197,7 @@ class ProfileService:
     def get_degree_levels(self):
         degree_levels = self.db.query(DegreeLevel).all()
         return {
-            "universities": [
+            "degree_levels": [
                 {
                     "id": i.id,
                     "name": i.level_name

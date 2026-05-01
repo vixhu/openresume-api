@@ -285,65 +285,40 @@ class PortfolioService:
             for certification in certifications
         ]
 
-        categories = [
-            {
-                "id": 1,
-                "category_name": "Summary",
-                "subsections": [
-                    {
-                        "id": summary.id,
-                        "summary": summary.summary
-                    }
-                ] if summary else []
-            },
-            {
-                "id": 2,
-                "category_name": "Experience",
-                "subsections": experience_records
-            },
-            {
-                "id": 3,
-                "category_name": "Projects",
-                "subsections": project_records
-            },
-            {
-                "id": 4,
-                "category_name": "Profile",
-                "subsections": [
-                    {
-                        "id": profile.id,
-                        "mobile": profile.mobile,
-                        "githubURL": profile.github_url,
-                        "linkedinURL": profile.linkedin_url,
-                        "twitterURL": profile.twitter_url,
-                        "behanceURL": profile.behance_url,
-                        "description": format_contact_details(profile)
-                    }
-                ] if profile else []
-            },
-            {
-                "id": 5,
-                "category_name": "Skills",
-                "subsections": skill_records
-            },
-            {
-                "id": 6,
-                "category_name": "Education",
-                "subsections": education_records
-            },
-            {
-                "id": 7,
-                "category_name": "Achievements",
-                "subsections": achievement_records
-            },
-            {
-                "id": 8,
-                "category_name": "Certifications",
-                "subsections": certification_records
-            }
-        ]
+        user_data = {
+            "id": user.id,
+            "firstName": user.firstname,
+            "lastName": user.lastname,
+            "email": user.email,
+            "gender": user.gender,
+            "username": user.username
+        }
 
-        return categories
+        profile_data = {
+            "id": profile.id if profile else None,
+            "mobile": profile.mobile if profile else None,
+            "githubURL": profile.github_url if profile else None,
+            "linkedinURL": profile.linkedin_url if profile else None,
+            "twitterURL": profile.twitter_url if profile else None,
+            "behanceURL": profile.behance_url if profile else None,
+            "isActive": bool(user.is_page_active)
+        }
+
+        return {
+            "user": user_data,
+            "templateId": user.template_id,
+            "summary": {
+                "id": summary.id if summary else None,
+                "summary": summary.summary if summary else ""
+            },
+            "experiences": experience_records,
+            "projects": project_records,
+            "profiles": profile_data,
+            "skills": skill_records,
+            "educations": education_records,
+            "achievements": achievement_records,
+            "certifications": certification_records
+        }
 
     def view_public_portfolio(self, username: str):
         user = self.db.query(User).filter(User.username == username).first()
@@ -478,65 +453,40 @@ class PortfolioService:
             for certification in certifications
         ]
 
-        categories = [
-            {
-                "id": 1,
-                "category_name": "Summary",
-                "subsections": [
-                    {
-                        "id": summary.id,
-                        "summary": summary.summary
-                    }
-                ] if summary else []
-            },
-            {
-                "id": 2,
-                "category_name": "Experience",
-                "subsections": experience_records
-            },
-            {
-                "id": 3,
-                "category_name": "Projects",
-                "subsections": project_records
-            },
-            {
-                "id": 4,
-                "category_name": "Profile",
-                "subsections": [
-                    {
-                        "id": profile.id,
-                        "mobile": profile.mobile,
-                        "githubURL": profile.github_url,
-                        "linkedinURL": profile.linkedin_url,
-                        "twitterURL": profile.twitter_url,
-                        "behanceURL": profile.behance_url,
-                        "description": format_contact_details(profile)
-                    }
-                ] if profile else []
-            },
-            {
-                "id": 5,
-                "category_name": "Skills",
-                "subsections": skill_records
-            },
-            {
-                "id": 6,
-                "category_name": "Education",
-                "subsections": education_records
-            },
-            {
-                "id": 7,
-                "category_name": "Achievements",
-                "subsections": achievement_records
-            },
-            {
-                "id": 8,
-                "category_name": "Certifications",
-                "subsections": certification_records
-            }
-        ]
+        user_data = {
+            "id": user.id,
+            "firstName": user.firstname,
+            "lastName": user.lastname,
+            "email": user.email,
+            "gender": user.gender,
+            "username": user.username
+        }
 
-        return categories
+        profile_data = {
+            "id": profile.id if profile else None,
+            "mobile": profile.mobile if profile else None,
+            "githubURL": profile.github_url if profile else None,
+            "linkedinURL": profile.linkedin_url if profile else None,
+            "twitterURL": profile.twitter_url if profile else None,
+            "behanceURL": profile.behance_url if profile else None,
+            "isActive": bool(user.is_page_active)
+        }
+
+        return {
+            "user": user_data,
+            "templateId": user.template_id,
+            "summary": {
+                "id": summary.id if summary else None,
+                "summary": summary.summary if summary else ""
+            },
+            "experiences": experience_records,
+            "projects": project_records,
+            "profiles": profile_data,
+            "skills": skill_records,
+            "educations": education_records,
+            "achievements": achievement_records,
+            "certifications": certification_records
+        }
 
     def view_templates(self, token):
         self.user_service.get_user_from_token(token)
