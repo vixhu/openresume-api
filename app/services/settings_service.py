@@ -22,6 +22,15 @@ class SettingsService:
         self.token_service = token_service
         self.password_service = password_service
 
+    def get_settings(self, token: str):
+        user = self.user_service.get_user_from_token(token)
+        return {
+            "username": user.username,
+            "email": user.email,
+            "firstname": user.firstname,
+            "lastname": user.lastname
+        }
+
     def update_username(self, username: str, token):
         user = self.user_service.get_user_from_token(token)
         self.validation_service.check_username_validity(username)
