@@ -1,12 +1,13 @@
+import datetime
 from pydantic import BaseModel
-from datetime import date
 
 class AchievementCreate(BaseModel):
     achievementName: str
-    date: date
+    date: datetime.date
 
 class AchievementUpdate(BaseModel):
     userId: int
     achievementName: str
-    date: date
+    date: datetime.date
+
 
