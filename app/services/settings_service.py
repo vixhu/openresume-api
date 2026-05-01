@@ -38,7 +38,9 @@ class SettingsService:
 
         # fallback logic if no image set
         if not user.profile_image_url:
-            user.profile_image_url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}"
+            gender_map = {"M": "male", "F": "female"}
+            gender = gender_map.get(user.gender, "male")
+            user.profile_image_url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}&gender={gender}"
             user.avatar_type = "dicebear"
             self.db.commit()
 
@@ -147,7 +149,7 @@ class SettingsService:
         path = os.path.join(UPLOAD_DIR, filename)
 
         with open(path, "wb") as buffer:
-            buffer.write(file.file.read())
+            buffer.write(content)
 
         url = f"/uploads/profile_images/{filename}"
 
@@ -170,7 +172,9 @@ class SettingsService:
             if os.path.exists(old_path):
                 os.remove(old_path)
 
-        url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={seed}"
+        gender_map = {"M": "male", "F": "female"}
+        gender = gender_map.get(user.gender, "male")
+        url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={seed}&gender={gender}"
 
         user.profile_image_url = url
         user.avatar_type = "dicebear"
@@ -186,7 +190,9 @@ class SettingsService:
         user = self.user_service.get_user_from_token(token)
 
         if not user.profile_image_url:
-            url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}"
+            gender_map = {"M": "male", "F": "female"}
+            gender = gender_map.get(user.gender, "male")
+            url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}&gender={gender}"
             user.profile_image_url = url
             user.avatar_type = "dicebear"
             self.db.commit()
@@ -205,7 +211,9 @@ class SettingsService:
                 os.remove(old_path)
 
         # fallback avatar
-        url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}"
+        gender_map = {"M": "male", "F": "female"}
+        gender = gender_map.get(user.gender, "male")
+        url = f"https://api.dicebear.com/7.x/adventurer/svg?seed={user.email}&gender={gender}"
 
         user.profile_image_url = url
         user.avatar_type = "dicebear"
