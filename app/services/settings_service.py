@@ -42,7 +42,33 @@ class SettingsService:
             "message": "Password updated successfully"
         }
 
+    def update_email(self, email: str, token):
+        user = self.user_service.get_user_from_token(token)
+        self.validation_service.check_email_validity(email)
+        self.validation_service.check_if_email_exists(email)
+        user.email = email
+        self.db.commit()
+        return{
+            "message": "Email updated successfully"
+        }
     
+    def update_firstname(self, firstname: str, token):
+        user = self.user_service.get_user_from_token(token)
+        self.validation_service.check_firstname_validity(firstname)
+        user.firstname = firstname
+        self.db.commit()
+        return{
+            "message": "Firstname updated successfully"
+        }
+    
+    def update_lastname(self, lastname: str, token):
+        user = self.user_service.get_user_from_token(token)
+        self.validation_service.check_lastname_validity(lastname)
+        user.lastname = lastname
+        self.db.commit()
+        return{
+            "message": "Lastname updated successfully"
+        }
 
 def get_settings_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),

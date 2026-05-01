@@ -20,7 +20,13 @@ def update_password(password: str, token: str = Depends(oauth2_scheme), settings
 def update_email(email: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
     return settings_service.update_email(email, token)  
 
+@router.get("/update-firstname")
+def update_firstname(firstname: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_firstname(firstname, token)  
 
+@router.get("/update-lastname")
+def update_lastname(lastname: str, token: str = Depends(oauth2_scheme), settings_service: SettingsService = Depends(get_settings_service)):
+    return settings_service.update_lastname(lastname, token)  
 
 
 
