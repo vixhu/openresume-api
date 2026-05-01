@@ -540,6 +540,26 @@ class PortfolioService:
         }
     
 
+    def update_template(self, token, template_id: int):
+        user = self.user_service.get_user_from_token(token)
+        
+        # Validation: check if template exists
+        template = self.db.query(Template).filter(Template.id == template_id, Template.is_active == True).first()
+        if not template:
+            raise HTTPException(status_code=404, detail="Template not found")
+        
+        user.template_id = template_id
+        user.updated_by = user.id
+        user.updated_at = datetime.utcnow()
+        
+        self.db.commit()
+        
+        return {
+            "message": "Template updated successfully",
+            "templateId": template_id
+        }
+    
+
 def get_portfolio_service(db : Session = Depends(get_db),
                         user_service: UserService = Depends(get_user_service),
                         validation_service: ValidationService  =Depends(get_validation_service),

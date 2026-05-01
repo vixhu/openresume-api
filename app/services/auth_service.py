@@ -108,7 +108,7 @@ class AuthService:
         if not user.is_active:
             raise HTTPException(status_code=401, detail="Invalid email or password")
         
-        if not user.is_email_verified:
+        if user.is_email_verified is not True:
             raise HTTPException(status_code=401, detail="Verify your email and try again")
 
         if not self.password_service.verify_password(password, user.password):
