@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int
     reset_token_expire_minutes: int
     resend_api_key: str
+    cloudinary_cloud_name: str
+    cloudinary_api_key: str
+    cloudinary_api_secret: str
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

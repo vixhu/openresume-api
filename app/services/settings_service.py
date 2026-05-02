@@ -10,6 +10,16 @@ from app.services.password_service import PasswordService, get_password_service
 from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
 from app.services.validation_service import ValidationService, get_validation_service
+import cloudinary
+import cloudinary.uploader
+from app.config import settings
+
+# 🔹 Cloudinary config
+cloudinary.config(
+    cloud_name=settings.cloudinary_cloud_name,
+    api_key=settings.cloudinary_api_key,
+    api_secret=settings.cloudinary_api_secret
+)
 
 
 # 🔹 Local storage config
@@ -138,22 +148,16 @@ class SettingsService:
 
         file.file.seek(0)
 
-        # delete old image if uploaded
-        if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_filename = user.profile_image_url.split("/")[-1]
-            old_path = os.path.join(UPLOAD_DIR, old_filename)
-            if os.path.exists(old_path):
-                os.remove(old_path)
-
-        # save new file
-        ext = file.filename.split(".")[-1]
-        filename = f"{uuid.uuid4()}.{ext}"
-        path = os.path.join(UPLOAD_DIR, filename)
-
-        with open(path, "wb") as buffer:
-            buffer.write(content)
-
-        url = f"/uploads/profile_images/{filename}"
+        try:
+            # upload to cloudinary
+            upload_result = cloudinary.uploader.upload(
+                file.file,
+                folder="profile_images",
+                upload_preset="openresume_profiles"
+            )
+            url = upload_result.get("secure_url")
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Cloudinary upload failed: {str(e)}")
 
         user.profile_image_url = url
         user.avatar_type = "uploaded"
@@ -167,13 +171,6 @@ class SettingsService:
 
     def set_avatar(self, seed: str, token: str):
         user = self.user_service.get_user_from_token(token)
-
-        # delete old uploaded image
-        if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_filename = user.profile_image_url.split("/")[-1]
-            old_path = os.path.join(UPLOAD_DIR, old_filename)
-            if os.path.exists(old_path):
-                os.remove(old_path)
 
         gender_map = {"M": "male", "F": "female"}
         gender = gender_map.get(user.gender, "male")
@@ -207,12 +204,6 @@ class SettingsService:
 
     def delete_profile_image(self, token: str):
         user = self.user_service.get_user_from_token(token)
-
-        if user.profile_image_url and getattr(user, "avatar_type", None) == "uploaded":
-            old_filename = user.profile_image_url.split("/")[-1]
-            old_path = os.path.join(UPLOAD_DIR, old_filename)
-            if os.path.exists(old_path):
-                os.remove(old_path)
 
         # fallback avatar
         gender_map = {"M": "male", "F": "female"}
