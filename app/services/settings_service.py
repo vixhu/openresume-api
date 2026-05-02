@@ -25,8 +25,8 @@ cloudinary.config(
 # 🔹 Local storage config
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "profile_images")
-ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/x-png", "image/webp"]
-MAX_SIZE = 2 * 1024 * 1024  # 2MB
+ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
+MAX_SIZE = 3 * 1024 * 1024  # 3MB
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -138,13 +138,13 @@ class SettingsService:
 
         # validate file type
         if file.content_type not in ALLOWED_TYPES:
-            raise HTTPException(status_code=400, detail="Invalid file type")
+            raise HTTPException(status_code=400, detail="Invalid file format. Only JPG, PNG, JPEG, and WEBP are allowed.")
 
         content = file.file.read()
 
         # validate size
         if len(content) > MAX_SIZE:
-            raise HTTPException(status_code=400, detail="File too large")
+            raise HTTPException(status_code=400, detail="File too large. Maximum size allowed is 3MB.")
 
         file.file.seek(0)
 
