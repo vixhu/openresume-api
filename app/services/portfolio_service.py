@@ -71,8 +71,8 @@ class PortfolioService:
             education_list.append({
                 "id": education.id,
                 "degreeLevel": degree_level_name,
-                "stream": education.stream,
-                "university": education.university,
+                "stream": str(education.stream),
+                "university": str(education.university),
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
@@ -212,8 +212,8 @@ class PortfolioService:
             education_records.append({
                 "id": education.id,
                 "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
-                "stream": education.stream,
-                "university": education.university,
+                "stream": str(education.stream),
+                "university": str(education.university),
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa is not None else None,
@@ -380,8 +380,8 @@ class PortfolioService:
             education_records.append({
                 "id": education.id,
                 "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
-                "stream": education.stream,
-                "university": education.university,
+                "stream": str(education.stream),
+                "university": str(education.university),
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa is not None else None,

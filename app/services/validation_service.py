@@ -25,6 +25,8 @@ projectNameLimit = 1000
 projectDescriptionLimit = 2000
 projectURLLimit = 1000
 skillNameLimit = 50
+streamLimit = 100
+universityLimit = 200
 
 
 
@@ -123,9 +125,13 @@ class ValidationService:
         
         if not stream:
             raise HTTPException(status_code=404, detail="Please enter a stream")
+        if len(stream) > streamLimit:
+            raise HTTPException(status_code=400, detail=f"Stream name too long (max {streamLimit} characters)")
             
         if not university:
             raise HTTPException(status_code=404, detail="Please enter a university")
+        if len(university) > universityLimit:
+            raise HTTPException(status_code=400, detail=f"University name too long (max {universityLimit} characters)")
         
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")
