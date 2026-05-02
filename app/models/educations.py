@@ -10,8 +10,8 @@ class Education(Base):
     user_id = Column(Integer, nullable=False)
 
     degree_level = Column(Integer, nullable=False)
-    stream = Column(Integer, nullable=False)
-    university = Column(Integer, nullable=False)
+    stream = Column(String(255), nullable=False)
+    university = Column(String(255), nullable=False)
 
     from_date = Column(Date, nullable=False)
     to_date = Column(Date, nullable=True)

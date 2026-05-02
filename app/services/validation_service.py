@@ -10,8 +10,6 @@ from app.models.educations import Education
 from app.models.experiences import Experience
 from app.models.projects import Project
 from app.models.skills import Skill
-from app.models.streams import Stream
-from app.models.universities import University
 from app.models.users import User
 from app.schemas.password_policy_settings import PasswordPolicySettings
 from app.services.user_service import UserService, get_user_service
@@ -124,17 +122,10 @@ class ValidationService:
             raise HTTPException(status_code=404, detail="Please enter a valid degree")
         
         if not stream:
-            raise HTTPException(status_code=404, detail="Please select a stream")
-        if not self.db.query(Stream).filter(Stream.id == stream).first():
-            raise HTTPException(status_code=404, detail="Please enter a valid stream")
-        
-        if degreeLevel and not self.db.query(Stream).filter(Stream.degree_level_id == degreeLevel,Stream.id == stream).first():
-            raise HTTPException(status_code=404, detail="Please enter a valid degree & stream")
+            raise HTTPException(status_code=404, detail="Please enter a stream")
             
         if not university:
-            raise HTTPException(status_code=404, detail="Please select a university")
-        if not self.db.query(University).filter(University.id == university).first():
-            raise HTTPException(status_code=404, detail="Please enter a valid university")
+            raise HTTPException(status_code=404, detail="Please enter a university")
         
         if not fromDate:
             raise HTTPException(status_code=404, detail="Please enter the from date")

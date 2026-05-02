@@ -12,9 +12,7 @@ from app.models.experiences import Experience
 from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
-from app.models.streams import Stream
 from app.models.summaries import Summary
-from app.models.universities import University
 from app.models.users import User
 from app.schemas.achievements import AchievementCreate, AchievementUpdate
 from app.schemas.certifications import CertificationCreate, CertificationUpdate
@@ -73,12 +71,6 @@ class ProfileService:
 
         education_list = []
         for education in educations:
-            univ = self.db.query(University).filter(University.id == education.university).first()
-            university_name = univ.name if univ else "Unknown University"
-            
-            stream_obj = self.db.query(Stream).filter(Stream.id == education.stream).first()
-            stream_name = stream_obj.stream_name if stream_obj else "Unknown Stream"
-            
             d_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
             degree_level_name = d_level.level_name if d_level else "Unknown Degree Level"
             
@@ -87,9 +79,9 @@ class ProfileService:
                 "degreeLevel": education.degree_level,
                 "degreeLevelName": degree_level_name,
                 "stream": education.stream,
-                "streamName": stream_name,
+                "streamName": education.stream,
                 "university": education.university,
-                "universityName": university_name,
+                "universityName": education.university,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
@@ -174,27 +166,7 @@ class ProfileService:
             "message": "Username is available"
         }
     
-    def get_university(self, search: str = None):
-        query = self.db.query(University)
 
-        if search:
-            query = query.filter(University.name.ilike(f"%{search}%"))
-
-        universities = (
-            query.order_by(University.name.asc())
-            .limit(5)  
-            .all()
-        )
-
-        return {
-            "universities": [
-                {
-                    "id": u.id,
-                    "name": u.name
-                }
-                for u in universities
-            ]
-        }
     
     def get_degree_levels(self):
         degree_levels = self.db.query(DegreeLevel).all()
@@ -208,18 +180,7 @@ class ProfileService:
             ]
         }
     
-    def get_stream(self, degree_level):
-        stream = self.db.query(Stream).filter(Stream.degree_level_id == degree_level).all()
 
-        return {
-            "streams": [
-                {
-                    "id": s.id,
-                    "name": s.stream_name
-                }
-                for s in stream
-            ]
-        }
     
     
     def add_summary(self, summary: str, token):
@@ -815,14 +776,12 @@ class ProfileService:
         educations = self.db.query(Education).filter(Education.user_id == user.id, Education.is_active == True, Education.is_public == True).order_by(desc(Education.from_date)).all()
         education_list = []
         for education in educations:
-            univ = self.db.query(University).filter(University.id == education.university).first()
-            stream_obj = self.db.query(Stream).filter(Stream.id == education.stream).first()
             d_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
             
             education_list.append({
                 "degreeLevel": d_level.level_name if d_level else "Unknown",
-                "stream": stream_obj.stream_name if stream_obj else "Unknown",
-                "university": univ.name if univ else "Unknown",
+                "stream": education.stream,
+                "university": education.university,
                 "fromDate": education.from_date,
                 "toDate": education.to_date,
                 "cgpa": education.cgpa,

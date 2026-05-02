@@ -12,10 +12,8 @@ from app.models.experiences import Experience
 from app.models.profiles import Profile
 from app.models.projects import Project
 from app.models.skills import Skill
-from app.models.streams import Stream
 from app.models.summaries import Summary
 from app.models.templates import Template
-from app.models.universities import University
 from app.models.users import User
 from app.services.token_service import TokenService, get_token_service
 from app.services.user_service import UserService, get_user_service
@@ -67,20 +65,14 @@ class PortfolioService:
 
         education_list = []
         for education in educations:
-            univ = self.db.query(University).filter(University.id == education.university).first()
-            university_name = univ.name if univ else "Unknown University"
-            
-            stream_obj = self.db.query(Stream).filter(Stream.id == education.stream).first()
-            stream_name = stream_obj.stream_name if stream_obj else "Unknown Stream"
-            
             d_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
             degree_level_name = d_level.level_name if d_level else "Unknown Degree Level"
             
             education_list.append({
                 "id": education.id,
                 "degreeLevel": degree_level_name,
-                "stream": stream_name,
-                "university": university_name,
+                "stream": education.stream,
+                "university": education.university,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa else None,
@@ -215,15 +207,13 @@ class PortfolioService:
 
         education_records = []
         for education in educations:
-            university = self.db.query(University).filter(University.id == education.university).first()
-            stream = self.db.query(Stream).filter(Stream.id == education.stream).first()
             degree_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
 
             education_records.append({
                 "id": education.id,
                 "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
-                "stream": stream.stream_name if stream else "Unknown Stream",
-                "university": university.name if university else "Unknown University",
+                "stream": education.stream,
+                "university": education.university,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa is not None else None,
@@ -385,15 +375,13 @@ class PortfolioService:
 
         education_records = []
         for education in educations:
-            university = self.db.query(University).filter(University.id == education.university).first()
-            stream = self.db.query(Stream).filter(Stream.id == education.stream).first()
             degree_level = self.db.query(DegreeLevel).filter(DegreeLevel.id == education.degree_level).first()
 
             education_records.append({
                 "id": education.id,
                 "degreeLevel": degree_level.level_name if degree_level else "Unknown Degree",
-                "stream": stream.stream_name if stream else "Unknown Stream",
-                "university": university.name if university else "Unknown University",
+                "stream": education.stream,
+                "university": education.university,
                 "fromDate": education.from_date,
                 "toDate": education.to_date if education.to_date else None,
                 "cgpa": education.cgpa if education.cgpa is not None else None,
