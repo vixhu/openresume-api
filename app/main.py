@@ -28,7 +28,7 @@ import os
 # App Initialization
 # ─────────────────────────────────────────────────────────────
 app = FastAPI(
-    title="OpenResume API",
+    title="OpenResume APIs",
     description="Backend Service API for OpenResume",
     version="1.0.0",
     root_path="/"
