@@ -94,7 +94,7 @@ def custom_openapi():
         return app.openapi_schema
 
     openapi_schema = get_openapi(
-        title="OpenResume API",
+        title="OpenResume APIs",
         version="1.0.0",
         description="Backend Service API for OpenResume",
         routes=app.routes,
